@@ -25,7 +25,7 @@ libc = "0.2"
 # The same two jobs on Windows, where the names differ: a job object stands in
 # for the process group, and `PeekNamedPipe` for `poll`.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
   "Win32_System_JobObjects",
   "Win32_System_Pipes",
