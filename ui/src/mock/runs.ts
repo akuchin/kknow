@@ -108,7 +108,7 @@ export function healthyCommands(): typeof MOCK_COMMANDS {
 
 export function manifestView(): CommandManifest {
   return {
-    path: "~/Library/Application Support/kknow/commands.json",
+    path: "~/.config/kknow/commands.json",
     commands: MOCK_COMMANDS.map(({ output: _output, ...spec }) => spec),
     env: session.sharedEnv,
     problems: commandProblems(),

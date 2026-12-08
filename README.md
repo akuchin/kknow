@@ -1048,8 +1048,8 @@ kknow --vault ~/notes themes
 ### Shared themes
 
 Only its own vault shows a theme from `.kknow/themes`. To use a theme in all
-vaults, put it in the shared folder next to the app settings. On macOS, this
-folder is `~/Library/Application Support/dev.kknow.desktop/themes/`.
+vaults, put it in the shared folder next to the app settings. On macOS and Linux, this
+folder is `~/.config/kknow/themes/` (or `$XDG_CONFIG_HOME/kknow/themes/`).
 
 "Settings → Appearance" has a button that opens this folder. Each vault theme
 also has a "Make shared" button that copies the theme file into the shared

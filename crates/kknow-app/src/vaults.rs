@@ -1,7 +1,10 @@
 use crate::problem::{FileKind, LoadProblem};
 use kknow_core::fsx::{self, Loaded as Read};
+use std::ffi::OsString;
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
+use std::sync::Once;
 
 use kknow_core::NoteId;
 use serde::{Deserialize, Serialize};
@@ -407,20 +410,50 @@ fn slug(name: &str) -> String {
     }
 }
 
-pub fn config_dir() -> Option<PathBuf> {
-    let home = std::env::var_os("HOME").map(PathBuf::from);
+const LEGACY_MACOS_DIR: &str = "Library/Application Support/dev.kknow.desktop";
 
-    if cfg!(target_os = "macos") {
-        return home.map(|home| home.join("Library/Application Support/dev.kknow.desktop"));
+static MACOS_MIGRATION: Once = Once::new();
+
+pub fn xdg_config_dir(xdg: Option<OsString>, home: Option<PathBuf>) -> Option<PathBuf> {
+    xdg.filter(|dir| !dir.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| home.map(|home| home.join(".config")))
+        .map(|dir| dir.join("kknow"))
+}
+
+pub fn move_legacy_config(old: &Path, new: &Path) -> io::Result<bool> {
+    if fs::symlink_metadata(new).is_ok() || !old.exists() {
+        return Ok(false);
     }
+    if let Some(parent) = new.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    fs::rename(old, new)?;
+    Ok(true)
+}
+
+fn migrate_macos_config(home: &Path, new: &Path) {
+    let old = home.join(LEGACY_MACOS_DIR);
+    if let Err(error) = move_legacy_config(&old, new) {
+        eprintln!(
+            "kknow: could not move the config folder from {} to {}: {error}",
+            old.display(),
+            new.display()
+        );
+    }
+}
+
+pub fn config_dir() -> Option<PathBuf> {
     if cfg!(target_os = "windows") {
         return std::env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("kknow"));
     }
 
-    std::env::var_os("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .or_else(|| home.map(|home| home.join(".config")))
-        .map(|dir| dir.join("kknow"))
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let dir = xdg_config_dir(std::env::var_os("XDG_CONFIG_HOME"), home.clone());
+    if let (true, Some(home), Some(dir)) = (cfg!(target_os = "macos"), &home, &dir) {
+        MACOS_MIGRATION.call_once(|| migrate_macos_config(home, dir));
+    }
+    dir
 }
 
 pub fn open(config_dir: &Path) -> Result<Loaded> {
@@ -457,6 +490,81 @@ mod tests {
         let path = root.join(name);
         fs::create_dir_all(&path).unwrap();
         path
+    }
+
+    fn os(value: &str) -> Option<OsString> {
+        Some(OsString::from(value))
+    }
+
+    #[test]
+    fn xdg_wins_over_home() {
+        let dir = xdg_config_dir(os("/x"), Some(PathBuf::from("/h")));
+        assert_eq!(dir, Some(PathBuf::from("/x/kknow")));
+    }
+
+    #[test]
+    fn empty_or_missing_xdg_falls_back_to_home_config() {
+        let expected = Some(PathBuf::from("/h/.config/kknow"));
+        assert_eq!(xdg_config_dir(os(""), Some(PathBuf::from("/h"))), expected);
+        assert_eq!(xdg_config_dir(None, Some(PathBuf::from("/h"))), expected);
+    }
+
+    #[test]
+    fn no_xdg_and_no_home_gives_none() {
+        assert_eq!(xdg_config_dir(None, None), None);
+    }
+
+    #[test]
+    fn legacy_config_moves_to_an_absent_target() {
+        let root = dir();
+        let old = folder(root.path(), "old");
+        folder(&old, "themes");
+        fs::write(old.join("settings.json"), "{}").unwrap();
+        fs::write(old.join("themes/a.json"), "a").unwrap();
+        let new = root.path().join(".config/kknow");
+
+        assert!(move_legacy_config(&old, &new).unwrap());
+        assert_eq!(fs::read_to_string(new.join("settings.json")).unwrap(), "{}");
+        assert_eq!(fs::read_to_string(new.join("themes/a.json")).unwrap(), "a");
+        assert!(!old.exists());
+    }
+
+    #[test]
+    fn legacy_config_does_not_touch_an_existing_target() {
+        let root = dir();
+        let old = folder(root.path(), "old");
+        let new = folder(root.path(), "new");
+        fs::write(old.join("settings.json"), "old").unwrap();
+        fs::write(new.join("settings.json"), "new").unwrap();
+
+        assert!(!move_legacy_config(&old, &new).unwrap());
+        assert_eq!(
+            fs::read_to_string(old.join("settings.json")).unwrap(),
+            "old"
+        );
+        assert_eq!(
+            fs::read_to_string(new.join("settings.json")).unwrap(),
+            "new"
+        );
+    }
+
+    #[test]
+    fn missing_legacy_config_is_not_an_error() {
+        let root = dir();
+        let new = root.path().join(".config/kknow");
+
+        assert!(!move_legacy_config(&root.path().join("old"), &new).unwrap());
+        assert!(!new.exists());
+    }
+
+    #[test]
+    fn legacy_config_move_reports_a_blocked_parent() {
+        let root = dir();
+        let old = folder(root.path(), "old");
+        fs::write(root.path().join("blocker"), "").unwrap();
+
+        assert!(move_legacy_config(&old, &root.path().join("blocker/kknow")).is_err());
+        assert!(old.exists());
     }
 
     #[test]
