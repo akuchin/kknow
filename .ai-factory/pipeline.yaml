@@ -2,7 +2,7 @@
 # The factory reads this file only from the default branch.
 # Format: see README.md of AI Factory, section "Configure a repository".
 version: 1
-specApproval: manual
+specApproval: questions
 specPath: docs/specs/{issue}-{slug}.md
 maxFixRounds: 3
 maxSpecChanges: 3
