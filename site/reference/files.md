@@ -60,11 +60,15 @@ See [Encryption](/features/encryption).
 
 | Platform | Path |
 |---|---|
-| macOS | `~/Library/Application Support/dev.kknow.desktop/` |
+| macOS, Linux | `$XDG_CONFIG_HOME/kknow/`, or `~/.config/kknow/` |
 | Windows | `%APPDATA%\kknow\` |
-| Linux | `$XDG_CONFIG_HOME/kknow/`, or `~/.config/kknow/` |
 
 The window and the CLI share this directory.
+
+An app that you start from the Dock does not see variables from your shell
+config. On macOS, it sees `XDG_CONFIG_HOME` only if you set it with
+`launchctl setenv XDG_CONFIG_HOME <path>`. Without it, the app uses
+`~/.config/kknow/`.
 
 | File | Content |
 |---|---|
@@ -75,6 +79,22 @@ The window and the CLI share this directory.
 | `files.json` | standalone files |
 | `mcp.json` | MCP server: on or off, the port, the token |
 | `themes/*.json` | shared themes |
+
+### Move kknow to a different computer
+
+Copy the app config directory to the same place on the new computer. Vaults
+are separate folders: copy them too, and the paths in `vaults.json` must match.
+The S3 secret keys and the encryption keys are in the system keychain. They do
+not move with the folder.
+
+### Move from the old macOS folder
+
+Older versions kept the config in
+`~/Library/Application Support/dev.kknow.desktop/`. When the window or the CLI
+starts, kknow moves this folder to `~/.config/kknow/` one time. If
+`~/.config/kknow/` already exists, kknow uses it and does not change the old
+folder. If the move fails, kknow prints the reason and starts with an empty
+folder. Move the old folder by hand.
 
 ## Remove kknow completely
 

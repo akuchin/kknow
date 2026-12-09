@@ -29,8 +29,8 @@ Put the file in one of two places:
 | `<vault>/.kknow/themes/<name>.json` | only this vault |
 | the shared `themes/` folder | all vaults |
 
-On macOS, the shared folder is
-`~/Library/Application Support/dev.kknow.desktop/themes/`.
+On macOS and Linux, the shared folder is `~/.config/kknow/themes/`, or
+`$XDG_CONFIG_HOME/kknow/themes/`.
 **Settings → Appearance** has a button that opens it. A vault theme has a
 **Make shared** button that copies it there.
 

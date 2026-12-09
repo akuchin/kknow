@@ -133,6 +133,22 @@ The window and the terminal share data in the app config directory
 - `mcp.json` — the MCP server of the app: on or off, the port, the token.
 - `themes/*.json` — shared themes.
 
+On macOS and Linux, the directory is `$XDG_CONFIG_HOME/kknow`, or
+`~/.config/kknow` when the variable is not set or is empty (`xdg_config_dir`).
+Windows uses `%APPDATA%\kknow`. macOS does not use `Application Support`: that
+folder is hard to find, to back up and to move to a different computer. The
+fallback is `~/.config` and not a value from the shell, because an app that
+starts from the Dock does not get the variables of `config.fish`. Then the
+window and the CLI would read two different folders. A different
+`XDG_CONFIG_HOME` for the window needs `launchctl setenv`.
+
+On macOS, the first `config_dir` call in a process moves the old folder
+`~/Library/Application Support/dev.kknow.desktop` to the new place with one
+`rename` (`move_legacy_config`). The window and the CLI both do it. If the new
+folder exists, nothing moves and the old folder stays: the folders never merge.
+A failed move goes to standard error and does not stop the app. The keychain
+service name and the WebKit data keep the old identifier.
+
 ### Data flow on edit
 
 1. Editor → `save_note` command → `Workspace::save` → file write.

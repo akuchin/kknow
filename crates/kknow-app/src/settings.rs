@@ -238,7 +238,10 @@ mod tests {
 
         let written = fs::read_to_string(&path).unwrap();
         assert!(written.contains(r#""viewMode": "read""#), "{written}");
-        assert!(written.contains(r#""sidebarDensity": "compact""#), "{written}");
+        assert!(
+            written.contains(r#""sidebarDensity": "compact""#),
+            "{written}"
+        );
         assert!(written.contains(r#""lineNumbers": false"#), "{written}");
         assert!(written.contains(r#""autoUpdate": false"#), "{written}");
         assert!(written.contains(r#""noteScale": 130"#), "{written}");

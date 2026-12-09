@@ -30,7 +30,7 @@ export function keymapView(): KeymapView {
     keys = JSON.parse(localStorage.getItem("kknow:mock:keymap") ?? "{}");
   } catch {
   }
-  return { keys, file: "~/Library/Application Support/dev.kknow.desktop/keybindings.json", problems: [] };
+  return { keys, file: "~/.config/kknow/keybindings.json", problems: [] };
 }
 
 void listen<AppSettings>("settings-changed", ({ payload }) => keepSettings(payload));
