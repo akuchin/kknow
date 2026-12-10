@@ -12,7 +12,7 @@ export default defineConfig({
   lastUpdated: true,
   head: [
     ["link", { rel: "icon", type: "image/png", href: `${base}favicon.png` }],
-    ["meta", { name: "theme-color", content: "#4a5cd6" }],
+    ["meta", { name: "theme-color", content: "#e88044" }],
   ],
   themeConfig: {
     logo: "/logo.png",

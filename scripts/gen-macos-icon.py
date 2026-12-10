@@ -33,8 +33,8 @@ SS = 4  # supersampling factor for rasterization
 
 # --- colors --------------------------------------------------------------
 
-FILL_TOP = (94, 110, 226)
-FILL_BOTTOM = (58, 74, 197)
+FILL_TOP = (241, 144, 84)
+FILL_BOTTOM = (222, 112, 52)
 GLYPH_COLOR = (255, 255, 255)
 EDGE_OPACITY = 0.6  # graph edges are lighter than nodes, as in the original icon
 
