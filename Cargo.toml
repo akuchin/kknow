@@ -21,7 +21,7 @@ kknow-sync = { path = "crates/kknow-sync", default-features = false }
 kknow-run = { path = "crates/kknow-run" }
 
 thiserror = "2"
-walkdir = "2"
+walkdir = "3"
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 clap = { version = "4", features = ["derive", "env"] }
 tempfile = "3"
