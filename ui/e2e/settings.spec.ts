@@ -256,3 +256,28 @@ test("the sidebar density follows the settings and keeps the rename height", asy
   await page.reload();
   await expect(root).toHaveAttribute("data-density", "comfortable");
 });
+
+test("the app icon is picked from the grid and kept", async ({ page }) => {
+  await page.goto("/settings.html#appearance");
+  const grid = page.getByRole("radiogroup", { name: t("settings.appearance.appIcon") });
+  await expect(grid.getByRole("radio")).toHaveCount(20);
+  await expect(grid.locator('[data-icon="slate-blue"]')).toHaveAttribute("aria-checked", "true");
+
+  await grid.locator('[data-icon="violet"]').click();
+  await expect(grid.locator('[data-icon="violet"]')).toHaveAttribute("aria-checked", "true");
+
+  await page.reload();
+  await expect(grid.locator('[data-icon="violet"]')).toHaveAttribute("aria-checked", "true");
+});
+
+test("arrow keys and Enter pick another app icon", async ({ page }) => {
+  await page.goto("/settings.html#appearance");
+  const grid = page.getByRole("radiogroup", { name: t("settings.appearance.appIcon") });
+  const current = grid.locator('[aria-checked="true"]');
+  await current.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+
+  await expect(grid.locator('[data-icon="sunset"]')).toHaveAttribute("aria-checked", "true");
+  await expect(grid.locator('[aria-checked="true"]')).toHaveCount(1);
+});

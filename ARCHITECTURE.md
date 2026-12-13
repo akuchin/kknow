@@ -798,6 +798,24 @@ a `README.md` from a repository, a draft on the desktop.
   does not know yet. The `id` comes from the window. Thus the core refuses any
   value that looks like a path and not like a file name.
 
+## App icon
+
+- The icon color is a global setting (`appIcon` in `settings.json`). It is a
+  preference of the person, not of a vault or a theme.
+- The icon of the bundle is fixed at build time. Thus the window app sets the
+  icon at run time: `NSApplication.setApplicationIconImage` on macOS, and
+  `WebviewWindow::set_icon` on Windows and Linux. It does this at start, when
+  `set_settings` saves a new value, and for each window that opens later.
+  `src-tauri/src/app_icon.rs` does this; the core only knows the `AppIcon` enum.
+- Finder, Launchpad, the Start menu, the `.exe` file and Wayland docks read the
+  bundled icon. It is the default `slate-blue` variant.
+- `scripts/app-icons.json` is the only list of variants and colors.
+  `pnpm icons` (`scripts/gen-app-icons.py`) draws all images from it: the
+  variants, the bundled icons and the site images. The images are in the
+  repository, so the build needs no Python. `src-tauri/build.rs` reads the list
+  and embeds the images. The Rust enum repeats the ids only, and a test checks
+  that they match the list.
+
 ## Commands on targets
 
 A command is your own program that you attach to a note, a folder or a vault.

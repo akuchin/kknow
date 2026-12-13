@@ -24,7 +24,7 @@ pub fn open_settings<R: Runtime>(
     }
 
     let url = WebviewUrl::App(format!("settings.html#{section}").into());
-    WebviewWindowBuilder::new(&app, SETTINGS_WINDOW, url)
+    let window = WebviewWindowBuilder::new(&app, SETTINGS_WINDOW, url)
         .title(crate::i18n::label(
             &settings.get().locale,
             crate::i18n::SETTINGS_TITLE,
@@ -33,6 +33,7 @@ pub fn open_settings<R: Runtime>(
         .min_inner_size(SETTINGS_MIN_SIZE.0, SETTINGS_MIN_SIZE.1)
         .build()
         .map_err(|error| Error::Window(error.to_string()))?;
+    crate::app_icon::apply_to_window(&window, settings.get().app_icon);
 
     Ok(())
 }

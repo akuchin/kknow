@@ -1,6 +1,8 @@
 import type { Channel } from "@tauri-apps/api/core";
 
-export type AppSettings = { locale: string, theme: string, noteLabel: NoteLabel, sidebarDensity: SidebarDensity, viewMode: ViewMode, openLastNote: boolean, lineNumbers: boolean, noteScale: number, autoUpdate: boolean, gitPath?: string | null, };
+export type AppIcon = "blue" | "orange" | "terracotta" | "tangerine" | "coral" | "burnt-orange" | "teal" | "violet" | "graphite" | "green" | "indigo-night" | "sky" | "raspberry" | "pink" | "mustard" | "burgundy" | "emerald" | "slate-blue" | "sunset" | "ocean";
+
+export type AppSettings = { locale: string, theme: string, noteLabel: NoteLabel, sidebarDensity: SidebarDensity, appIcon: AppIcon, viewMode: ViewMode, openLastNote: boolean, lineNumbers: boolean, noteScale: number, autoUpdate: boolean, gitPath?: string | null, };
 
 export type BacklinkLineView = { id: string, title: string, line: number, before: string, text: string, after: string, };
 

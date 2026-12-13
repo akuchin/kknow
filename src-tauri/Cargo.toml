@@ -12,6 +12,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+serde_json.workspace = true
 
 [dependencies]
 kknow-app.workspace = true
@@ -22,7 +23,7 @@ kknow-crypto.workspace = true
 kknow-sync = { workspace = true, features = ["s3"] }
 kknow-run.workspace = true
 
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["image-png"] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 # `generate_context!` writes the plugin settings from `tauri.conf.json` as
@@ -41,6 +42,11 @@ tauri-plugin-updater = "2"
 percent-encoding = "2"
 # The MCP server for agents on 127.0.0.1 (`mcp_http.rs`).
 tiny_http.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSData"] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSImage"] }
 
 [dev-dependencies]
 tauri = { version = "2", features = ["test"] }

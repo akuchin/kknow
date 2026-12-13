@@ -1,3 +1,4 @@
+mod app_icon;
 mod association;
 #[cfg(test)]
 mod bindings;
@@ -233,6 +234,8 @@ pub fn run() {
             }
 
             app.state::<mcp_http::McpServer>().start(handle.clone());
+
+            app_icon::apply(&handle, app.state::<settings::SettingsState>().get().app_icon);
 
             Ok(())
         })

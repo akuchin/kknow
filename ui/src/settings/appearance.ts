@@ -4,6 +4,7 @@ import { describeError, t } from "../i18n";
 import { heading, row, select } from "./controls";
 import { patch, state, view } from "./state";
 import { showError } from "./errors";
+import { iconGrid } from "./icon-grid";
 
 export async function renderAppearance(): Promise<void> {
   const page = document.createElement("div");
@@ -32,6 +33,14 @@ export async function renderAppearance(): Promise<void> {
       t("settings.appearance.theme"),
       select(options, state.settings!.theme, (value) => void patch({ theme: value })),
       t("settings.appearance.theme.detail"),
+    ),
+  );
+
+  page.append(
+    row(
+      t("settings.appearance.appIcon"),
+      iconGrid(state.settings!.appIcon, (icon) => void patch({ appIcon: icon })),
+      t("settings.appearance.appIcon.detail"),
     ),
   );
 
