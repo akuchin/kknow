@@ -750,3 +750,41 @@
   border: none;
   cursor: pointer;
 }
+
+.settings-row:has(.icon-grid) {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.settings-row > .icon-grid {
+  margin-left: 0;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 40px);
+  gap: 8px;
+}
+
+.icon-choice {
+  display: flex;
+  padding: 3px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.icon-choice img {
+  width: 100%;
+  height: 100%;
+}
+
+.icon-choice:hover {
+  background: var(--bg-soft);
+}
+
+.icon-choice[aria-checked="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}

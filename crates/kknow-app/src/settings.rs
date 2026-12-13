@@ -71,6 +71,91 @@ fn lenient_density<'de, D: Deserializer<'de>>(
     })
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS))]
+pub enum AppIcon {
+    Blue,
+    Orange,
+    Terracotta,
+    Tangerine,
+    Coral,
+    BurntOrange,
+    Teal,
+    Violet,
+    Graphite,
+    Green,
+    IndigoNight,
+    Sky,
+    Raspberry,
+    Pink,
+    Mustard,
+    Burgundy,
+    Emerald,
+    #[default]
+    SlateBlue,
+    Sunset,
+    Ocean,
+}
+
+impl AppIcon {
+    pub const ALL: [AppIcon; 20] = [
+        AppIcon::Blue,
+        AppIcon::Orange,
+        AppIcon::Terracotta,
+        AppIcon::Tangerine,
+        AppIcon::Coral,
+        AppIcon::BurntOrange,
+        AppIcon::Teal,
+        AppIcon::Violet,
+        AppIcon::Graphite,
+        AppIcon::Green,
+        AppIcon::IndigoNight,
+        AppIcon::Sky,
+        AppIcon::Raspberry,
+        AppIcon::Pink,
+        AppIcon::Mustard,
+        AppIcon::Burgundy,
+        AppIcon::Emerald,
+        AppIcon::SlateBlue,
+        AppIcon::Sunset,
+        AppIcon::Ocean,
+    ];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            AppIcon::Blue => "blue",
+            AppIcon::Orange => "orange",
+            AppIcon::Terracotta => "terracotta",
+            AppIcon::Tangerine => "tangerine",
+            AppIcon::Coral => "coral",
+            AppIcon::BurntOrange => "burnt-orange",
+            AppIcon::Teal => "teal",
+            AppIcon::Violet => "violet",
+            AppIcon::Graphite => "graphite",
+            AppIcon::Green => "green",
+            AppIcon::IndigoNight => "indigo-night",
+            AppIcon::Sky => "sky",
+            AppIcon::Raspberry => "raspberry",
+            AppIcon::Pink => "pink",
+            AppIcon::Mustard => "mustard",
+            AppIcon::Burgundy => "burgundy",
+            AppIcon::Emerald => "emerald",
+            AppIcon::SlateBlue => "slate-blue",
+            AppIcon::Sunset => "sunset",
+            AppIcon::Ocean => "ocean",
+        }
+    }
+}
+
+fn lenient_icon<'de, D: Deserializer<'de>>(raw: D) -> std::result::Result<AppIcon, D::Error> {
+    let id = String::deserialize(raw)?;
+    Ok(AppIcon::ALL
+        .into_iter()
+        .find(|icon| icon.id() == id)
+        .unwrap_or_default())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS))]
@@ -81,6 +166,8 @@ pub struct AppSettings {
     pub note_label: NoteLabel,
     #[serde(deserialize_with = "lenient_density")]
     pub sidebar_density: SidebarDensity,
+    #[serde(deserialize_with = "lenient_icon")]
+    pub app_icon: AppIcon,
     #[serde(deserialize_with = "lenient_mode")]
     pub view_mode: ViewMode,
     pub open_last_note: bool,
@@ -98,6 +185,7 @@ impl Default for AppSettings {
             theme: DEFAULT_THEME.to_string(),
             note_label: NoteLabel::Title,
             sidebar_density: SidebarDensity::Normal,
+            app_icon: AppIcon::SlateBlue,
             view_mode: ViewMode::Split,
             open_last_note: true,
             line_numbers: true,
@@ -205,6 +293,7 @@ mod tests {
         assert_eq!(settings.theme, "light");
         assert_eq!(settings.note_label, NoteLabel::Title);
         assert_eq!(settings.sidebar_density, SidebarDensity::Normal);
+        assert_eq!(settings.app_icon, AppIcon::SlateBlue);
         assert_eq!(settings.view_mode, ViewMode::Split);
         assert!(settings.open_last_note);
         assert!(settings.line_numbers);
@@ -221,6 +310,7 @@ mod tests {
             theme: "night".to_string(),
             note_label: NoteLabel::File,
             sidebar_density: SidebarDensity::Compact,
+            app_icon: AppIcon::Violet,
             view_mode: ViewMode::Read,
             open_last_note: false,
             line_numbers: false,
@@ -365,6 +455,57 @@ mod tests {
         assert!(loaded.problem.is_none());
         assert_eq!(loaded.settings.locale, "en");
         assert_eq!(loaded.settings.sidebar_density, SidebarDensity::Normal);
+    }
+
+    #[test]
+    fn a_missing_app_icon_loads_as_slate_blue() {
+        let home = dir();
+        let path = AppSettings::path(home.path());
+        fs::write(&path, r#"{"locale":"en"}"#).unwrap();
+
+        let loaded = AppSettings::load(&path).unwrap();
+
+        assert_eq!(loaded.settings.app_icon, AppIcon::SlateBlue);
+    }
+
+    #[test]
+    fn a_known_app_icon_loads_and_saves_back() {
+        let home = dir();
+        let path = AppSettings::path(home.path());
+        fs::write(&path, r#"{"appIcon":"violet"}"#).unwrap();
+
+        let loaded = AppSettings::load(&path).unwrap();
+        assert_eq!(loaded.settings.app_icon, AppIcon::Violet);
+        loaded.settings.save(&path).unwrap();
+
+        assert!(
+            fs::read_to_string(&path)
+                .unwrap()
+                .contains(r#""appIcon": "violet""#)
+        );
+    }
+
+    #[test]
+    fn an_unknown_app_icon_falls_back_and_keeps_the_other_fields() {
+        let home = dir();
+        let path = AppSettings::path(home.path());
+        fs::write(&path, r#"{"locale":"en","appIcon":"neon"}"#).unwrap();
+
+        let loaded = AppSettings::load(&path).unwrap();
+
+        assert!(loaded.problem.is_none());
+        assert_eq!(loaded.settings.locale, "en");
+        assert_eq!(loaded.settings.app_icon, AppIcon::SlateBlue);
+    }
+
+    #[test]
+    fn app_icon_ids_are_distinct_and_match_the_serialized_form() {
+        let ids: std::collections::HashSet<_> = AppIcon::ALL.iter().map(|i| i.id()).collect();
+        assert_eq!(ids.len(), 20);
+        for icon in AppIcon::ALL {
+            let json = serde_json::to_string(&icon).unwrap();
+            assert_eq!(json, format!("\"{}\"", icon.id()));
+        }
     }
 
     #[test]

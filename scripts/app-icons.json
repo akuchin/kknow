@@ -1,0 +1,102 @@
+[
+  {
+    "id": "blue",
+    "top": "#5E6EE2",
+    "bottom": "#3A4AC5"
+  },
+  {
+    "id": "orange",
+    "top": "#F19054",
+    "bottom": "#DE7034"
+  },
+  {
+    "id": "terracotta",
+    "top": "#E28464",
+    "bottom": "#CC6848"
+  },
+  {
+    "id": "tangerine",
+    "top": "#FFAA40",
+    "bottom": "#F57C14"
+  },
+  {
+    "id": "coral",
+    "top": "#FF806E",
+    "bottom": "#E8584C"
+  },
+  {
+    "id": "burnt-orange",
+    "top": "#E26E32",
+    "bottom": "#B0481E"
+  },
+  {
+    "id": "teal",
+    "top": "#28B4AA",
+    "bottom": "#108080"
+  },
+  {
+    "id": "violet",
+    "top": "#966EEB",
+    "bottom": "#6840C8"
+  },
+  {
+    "id": "graphite",
+    "top": "#585C68",
+    "bottom": "#2C2E36"
+  },
+  {
+    "id": "green",
+    "top": "#58B06E",
+    "bottom": "#288048"
+  },
+  {
+    "id": "indigo-night",
+    "top": "#4648A0",
+    "bottom": "#242264"
+  },
+  {
+    "id": "sky",
+    "top": "#60B4FA",
+    "bottom": "#2882E6"
+  },
+  {
+    "id": "raspberry",
+    "top": "#E8466E",
+    "bottom": "#BA1E4E"
+  },
+  {
+    "id": "pink",
+    "top": "#F478BE",
+    "bottom": "#D64696"
+  },
+  {
+    "id": "mustard",
+    "top": "#F0C040",
+    "bottom": "#D09614"
+  },
+  {
+    "id": "burgundy",
+    "top": "#A03250",
+    "bottom": "#6E1834"
+  },
+  {
+    "id": "emerald",
+    "top": "#28BE82",
+    "bottom": "#0A8C60"
+  },
+  {
+    "id": "slate-blue",
+    "top": "#6482AA",
+    "bottom": "#3C5880"
+  },
+  {
+    "id": "sunset",
+    "top": "#FFA046",
+    "bottom": "#E24678"
+  },
+  {
+    "id": "ocean",
+    "top": "#28C8BE",
+    "bottom": "#285AC8"
+  }
+]

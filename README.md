@@ -22,7 +22,7 @@ All functions in this document work:
 - end-to-end encryption of an S3 or folder storage: names and text of notes,
   a passphrase and a recovery code;
 - locked notes: single notes encrypted on disk with a vault password;
-- themes;
+- themes and the color of the app icon (20 variants);
 - settings in a separate window;
 - custom commands for a note, a folder, a vault or a file outside a vault.
 

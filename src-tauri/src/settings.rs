@@ -55,7 +55,11 @@ pub fn set_settings<R: Runtime>(
     state: State<'_, SettingsState>,
     settings: AppSettings,
 ) -> Result<AppSettings> {
+    let previous_icon = state.get().app_icon;
     let saved = state.put(settings);
+    if saved.app_icon != previous_icon {
+        crate::app_icon::apply(&app, saved.app_icon);
+    }
     #[cfg(target_os = "macos")]
     crate::menu::relabel(&app, &saved.locale);
     if let Some(window) = app.get_webview_window(crate::commands::windows::SETTINGS_WINDOW) {
@@ -72,6 +76,7 @@ pub fn set_settings<R: Runtime>(
 mod tests {
     use super::*;
 
+    use kknow_app::settings::AppIcon;
     use tauri::Manager;
     use tauri::test::{mock_builder, mock_context, noop_assets};
 
@@ -90,6 +95,7 @@ mod tests {
         let next = AppSettings {
             locale: "en".into(),
             theme: "dark".into(),
+            app_icon: AppIcon::Violet,
             ..AppSettings::default()
         };
         let saved = set_settings(app.handle().clone(), app.state(), next.clone()).unwrap();

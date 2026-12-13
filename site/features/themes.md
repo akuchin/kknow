@@ -49,6 +49,23 @@ A typo in a variable name does not break the theme. `kknow themes` reports it:
 kknow --vault ~/notes themes
 ```
 
+## App icon
+
+Open **Settings → Appearance** and pick the color of the app icon from 20
+variants: blue, orange, terracotta, tangerine, coral, burnt orange, teal,
+violet, graphite, green, indigo night, sky, raspberry, pink, mustard, burgundy,
+emerald, slate blue, sunset and ocean. The default is slate blue.
+
+The glyph and the shape are the same in all variants. Only the background
+color changes. The icon changes at once, with no restart. The app keeps the
+choice in `settings.json`, so it is the same in every vault and with every
+theme.
+
+The Dock (macOS) and the taskbar and the window title (Windows, Linux) show
+the icon that you pick. Finder, Launchpad, the Start menu and the `.exe` file
+show the default slate blue icon, because the system reads it from the
+installed app. Some Linux Wayland docks also show the installed icon.
+
 ## Interface language
 
 The interface has two languages: Russian (the default) and English. Change it

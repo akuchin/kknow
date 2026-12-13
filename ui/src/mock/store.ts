@@ -450,6 +450,7 @@ export function readSettings(): AppSettings {
     theme: "light",
     noteLabel: "title",
     sidebarDensity: "normal",
+    appIcon: "slate-blue",
     viewMode: "split",
     openLastNote: true,
     lineNumbers: true,
