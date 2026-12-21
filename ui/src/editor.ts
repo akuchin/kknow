@@ -45,6 +45,7 @@ import {
   type BookmarkChange,
 } from "./bookmarks";
 import { editorGutter, setLineNumbers } from "./gutter";
+import { lineShape } from "./line-shape";
 import { confluence } from "./confluence";
 import type { FindQuery } from "./find-ranges";
 import { editorMenu } from "./editor-menu";
@@ -338,6 +339,7 @@ export class Editor {
         markdown({ base: markdownLanguage, codeLanguages, completeHTMLTags: false }),
         options.links ? links(options.links) : [],
         livePreview(),
+        lineShape(),
         agentNotes(),
         confluence(),
         bookmarks(),

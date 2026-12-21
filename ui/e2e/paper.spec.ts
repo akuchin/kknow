@@ -58,3 +58,31 @@ test("a theme without a reading font keeps the text font", async ({ page }) => {
   });
   expect(reading).toBe(text);
 });
+
+test("live preview keeps headings tight and blank lines short and unnumbered", async ({ page }) => {
+  await noteRow(page, "Reading").click();
+  await page.locator('.mode-switch button[data-mode="edit"]').click();
+  await expect(page.locator("#app")).toHaveAttribute("data-line-numbers", "true");
+
+  const heading = page.locator(".cm-line.cm-heading-1").first();
+  await expect(heading).toBeVisible();
+  const ratio = await heading.evaluate((node) => {
+    const sizes = [...node.querySelectorAll("span")].map((span) => parseFloat(getComputedStyle(span).fontSize));
+    return node.getBoundingClientRect().height / Math.max(...sizes);
+  });
+  expect(ratio).toBeLessThan(1.4);
+
+  const blank = page.locator(".cm-line.cm-blank-line").first();
+  const paragraph = page.locator(".cm-line:not(.cm-blank-line):not([class*='cm-heading'])").first();
+  const height = (locator: typeof blank) => locator.evaluate((node) => node.getBoundingClientRect().height);
+  expect(await height(blank)).toBeLessThan((await height(paragraph)) * 0.6);
+
+  await expect(page.locator(".cm-lineNumbers .cm-blank-gutter").first()).toHaveText("");
+  await expect(page.locator(".cm-lineNumbers .cm-heading-1-gutter").first()).toHaveText("1");
+
+  const active = await page
+    .locator(".cm-activeLine")
+    .first()
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(active).toBe("rgba(0, 0, 0, 0)");
+});

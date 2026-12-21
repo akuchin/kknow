@@ -2,9 +2,19 @@ import { Compartment, type Extension } from "@codemirror/state";
 import { EditorView, gutter, lineNumbers } from "@codemirror/view";
 
 import { noteMarkers, openNoteOnLine } from "./agent-notes";
+import { isBlankOutsideCode } from "./line-shape";
 import { bookmarkMarkers, bookmarksEnabled, toggleBookmarkAt } from "./bookmarks";
 
-const LINE = "calc(var(--note-font) * var(--note-scale, 1) * var(--note-line))";
+const NOTE_FONT = "var(--note-font) * var(--note-scale, 1)";
+const LINE = `calc(${NOTE_FONT} * var(--note-line))`;
+const HEADING_1_LINE = `calc(${NOTE_FONT} * 34 / 18 * 1.2)`;
+const HEADING_2_LINE = `calc(${NOTE_FONT} * 21 / 18 * 1.3)`;
+
+const numberedLines = () =>
+  lineNumbers({
+    formatNumber: (number, state) =>
+      number <= state.doc.lines && isBlankOutsideCode(state, number) ? "" : String(number),
+  });
 
 const numbers = new Compartment();
 
@@ -46,6 +56,8 @@ const theme = EditorView.theme({
     color: "var(--line-number)",
   },
   ".cm-lineNumbers .cm-gutterElement.cm-gutterElement": { lineHeight: LINE },
+  ".cm-gutterElement.cm-gutterElement.cm-heading-1-gutter": { lineHeight: HEADING_1_LINE },
+  ".cm-gutterElement.cm-gutterElement.cm-heading-2-gutter": { lineHeight: HEADING_2_LINE },
 
   ".cm-marks .cm-gutterElement": {
     boxSizing: "border-box",
@@ -81,9 +93,9 @@ const theme = EditorView.theme({
 });
 
 export function editorGutter(withNumbers: boolean): Extension {
-  return [marks, numbers.of(withNumbers ? lineNumbers() : []), bookmarkable, theme];
+  return [marks, numbers.of(withNumbers ? numberedLines() : []), bookmarkable, theme];
 }
 
 export function setLineNumbers(view: EditorView, on: boolean): void {
-  view.dispatch({ effects: numbers.reconfigure(on ? lineNumbers() : []) });
+  view.dispatch({ effects: numbers.reconfigure(on ? numberedLines() : []) });
 }

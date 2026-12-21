@@ -18,7 +18,12 @@ export const highlightStyle = HighlightStyle.define([
     fontWeight: "600",
     fontStyle: "italic",
   },
-  { tag: tags.heading3, color: "var(--heading)", fontSize: "1em", fontWeight: "600" },
+  {
+    tag: [tags.heading3, tags.heading4, tags.heading5, tags.heading6],
+    color: "var(--heading)",
+    fontSize: "1em",
+    fontWeight: "600",
+  },
   {
     tag: tags.processingInstruction,
     fontFamily: "var(--font-mono)",
