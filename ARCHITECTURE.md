@@ -1175,9 +1175,10 @@ Examples: publish a page to Confluence, run a linter, make an archive.
   words in Read mode, in the same segment: the cursor line is useful when you
   edit, and words are useful when you read. `Editor` reports the line only when
   it changes, so a typed letter does not redraw the bar.
-- Selected rows and the pressed line numbers button use a mix of `--text` and
-  `--bg-soft`, because the sidebar and the status bar are already `--bg-soft`;
-  plain `--bg-soft` would not show. Only theme variables stay in use.
+- The sidebar, the top bar, the note panel and the status bar have the page
+  background `--bg`, as in the Paper design: one surface, with borders between
+  the parts. Selected tree rows use `--accent-soft`, a tint that shows on `--bg`
+  in every theme. Only theme variables stay in use.
 - Status bar (`ui/src/statusbar.ts`):
   - On the left are the vault items. First the vault name with a menu, then
     sync, then the message. Sync is a property of the vault, not of the
@@ -1245,7 +1246,7 @@ Examples: publish a page to Confluence, run a linter, make an archive.
   preview as a percentage. `.preview-pane` holds the base size of "Read", and
   the window multiplies it by the zoom percentage.
 - The preview measures its gaps from the body text. `--block-gap` is a
-  registered length on `.preview` (`0.75em`), so it is in pixels there. Zoom
+  registered length on `.preview` (`0.55em`), so it is in pixels there. Zoom
   moves it, and a heading inherits the same value, not a multiple of its own
   font. Blocks have only a bottom margin. Thus a block line mark, which has no
   height, stays at the top of its block with its number and ribbon.
@@ -2205,6 +2206,13 @@ saw nothing. A guard test forbids `console.error` in `ui/src/settings`.
   on the note icon opens the note popup: the cursor goes to the start of the
   note words, and the popup follows the cursor. The right button and
   Control+click are left for a context menu.
+- `ui/src/line-shape.ts` gives each heading line a class with its level and
+  each blank line outside a code block the class `cm-blank-line`, on the line
+  and on its gutter cells. A blank line in markdown only separates blocks, so
+  in the editor it is short, as the gap between blocks in Read mode, and it has
+  no number. A heading line gets a tight line height, and its gutter cells get
+  the same one, so the number stands on the first row of the heading and not
+  at the top of a tall box.
 - On hover, an empty cell shows a faint ribbon. A standalone file has no
   bookmarks, so there the hint does not show (`data-bookmarks` on the editor).
 - The gutter asks for its markers on each update. Thus both kinds of markers

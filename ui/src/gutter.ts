@@ -72,7 +72,7 @@ const theme = EditorView.theme({
     flex: "none",
     width: "7px",
     height: "0.9em",
-    marginTop: "calc((1.72em - 0.9em) / 2)",
+    marginTop: "calc((var(--note-line) * 1em - 0.9em) / 2)",
     backgroundColor: "var(--accent)",
     clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%)",
   },

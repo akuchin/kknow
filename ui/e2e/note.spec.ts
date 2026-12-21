@@ -273,14 +273,14 @@ test("Read mode has an even rhythm: one block gap, a tight line height, headings
   const preview = page.locator("#preview");
   const paragraph = page.locator("#preview p").first();
   const gap = await preview.evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--block-gap")));
-  expect(gap).toBeCloseTo(13.5, 1);
+  expect(gap).toBeCloseTo(9.9, 1);
   expect(
     await page.locator("#preview h1").first().evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--block-gap"))),
-  ).toBeCloseTo(13.5, 1);
+  ).toBeCloseTo(9.9, 1);
 
   const font = await paragraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
   const lineHeight = await paragraph.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
-  expect(Math.abs(lineHeight - font * 1.72)).toBeLessThan(0.5);
+  expect(Math.abs(lineHeight - font * 1.55)).toBeLessThan(0.5);
 
   const [h1, h2, first, second, articles, nothing] = await Promise.all([
     boxes(page, "#preview h1"),

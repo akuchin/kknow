@@ -57,8 +57,8 @@
   --font-reading: var(--font-text);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --note-font: 18px;
-  --note-line: 1.72;
-  --note-column: 620px;
+  --note-line: 1.55;
+  --note-column: 860px;
   --line-number: color-mix(in oklab, var(--text-muted) 75%, var(--border));
   --sidebar: 260px;
   --aside: 240px;
@@ -1659,7 +1659,7 @@ img.note-image {
 }
 
 .cm-line.cm-blank-line {
-  line-height: 0.8em;
+  line-height: 0.55em;
 }
 
 .cm-activeLine::before {
@@ -1965,7 +1965,7 @@ img.note-image {
   font-family: var(--font-reading);
   font-size: calc(var(--note-font) * var(--note-scale, 1));
   line-height: var(--note-line);
-  --block-gap: 0.75em;
+  --block-gap: 0.55em;
 }
 
 @property --block-gap {

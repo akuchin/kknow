@@ -25,7 +25,7 @@ Literata is in the app, so it works with no network.
 }
 ```
 
-All themes use the same note sizes: 18 px text, a column of up to 620 px, and
+All themes use the same note sizes: 18 px text, a column of up to 860 px, and
 the same heading sizes in the preview and in the editor.
 
 ## Your own theme
