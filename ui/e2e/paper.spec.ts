@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("#note-title")).toHaveText("Rust");
 });
 
-test("paper sets one reading font and size for the preview and the editor", async ({ page }) => {
+test("paper uses the system text font and one size for the preview and the editor", async ({ page }) => {
   const paragraph = page.locator(".preview p").first();
   const content = editorText(page);
   await expect(paragraph).toBeVisible();
@@ -18,11 +18,13 @@ test("paper sets one reading font and size for the preview and the editor", asyn
   const size = (locator: typeof paragraph) =>
     locator.evaluate((node) => getComputedStyle(node).fontSize);
 
-  expect(await family(paragraph)).toMatch(/^"?Literata/);
-  expect(await family(content)).toMatch(/^"?Literata/);
+  const text = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue("--font-text").trim(),
+  );
+  expect(await family(paragraph)).toBe(text);
+  expect(await family(content)).toBe(text);
   expect(await size(paragraph)).toBe("18px");
   expect(await size(content)).toBe(await size(paragraph));
-  expect(await page.evaluate(() => document.fonts.check("18px Literata"))).toBe(true);
 });
 
 test("paper headings use the heading color and the second level is italic", async ({ page }) => {

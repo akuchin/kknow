@@ -584,7 +584,7 @@ mod tests {
         assert_eq!(paper.base, Base::Light);
         assert_eq!(paper.source, Source::BuiltIn);
         assert!(paper.warnings.is_empty(), "{:?}", paper.warnings);
-        assert!(paper.variables["font-reading"].starts_with("\"Literata\""));
+        assert!(!paper.variables.contains_key("font-reading"));
     }
 
     #[test]

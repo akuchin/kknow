@@ -353,7 +353,7 @@ export function renderNoteTools(): void {
   el.noteBookmarks.dataset.on = String(marks > 0);
 
   const links = state.note.backlinks.length;
-  el.backlinksCount.textContent = String(links);
+  el.backlinksCount.textContent = links > 0 ? String(links) : "";
   el.noteBacklinks.disabled = links === 0;
 }
 

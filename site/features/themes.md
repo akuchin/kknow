@@ -4,7 +4,7 @@
 
 kknow has three built-in themes: **Paper**, **Gruvbox dark** and **Gruvbox
 light**. A new install starts with Paper: warm paper colors, headings in the
-text color, and the serif font Literata for notes. A saved choice stays as it
+text color, and the system font, as in Gruvbox. A saved choice stays as it
 is. Select a theme in the gear menu in the status bar, or in
 **Settings → Appearance**.
 
@@ -14,8 +14,9 @@ The light and dark base themes are always available. They need no theme file.
 
 The variable `font-reading` sets the font of the note text in Read mode,
 preview and live preview. A theme that does not set it uses `font-text`, so
-the fonts of the other themes do not change. Paper sets it to Literata.
-Literata is in the app, so it works with no network.
+the built-in themes do not set it. The app has the serif font Literata, so a
+theme can set `"font-reading": "\"Literata\", serif"` and it works with no
+network.
 
 ```json
 {

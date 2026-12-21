@@ -798,8 +798,10 @@ a `README.md` from a repository, a draft on the desktop.
   The window fallback for an unknown theme stays `light`, because the base
   themes work without the theme list.
 - `font-reading` is the font of the note text. In `:root` it defaults to
-  `var(--font-text)`, so a theme that does not set it keeps its look. Only
-  `paper` sets Literata. The font is in `ui/src/fonts/literata/` and not on the
+  `var(--font-text)`, so a theme that does not set it keeps its look. No
+  built-in theme sets it: Paper uses the system font, as Gruvbox does, because
+  the serif looked heavy in the window. The app still carries Literata for
+  own themes. The font is in `ui/src/fonts/literata/` and not on the
   network: the CSP is `default-src 'self'`, and notes must work offline. Four
   variable files (Latin and Cyrillic, normal and italic) cover all weights.
 - The sizes of a note (`--note-font`, `--note-line`, `--note-column`) are the

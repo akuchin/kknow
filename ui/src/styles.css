@@ -230,7 +230,7 @@ body {
   display: flex;
   flex: 1;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-width: 0;
   padding: 0 8px;
 }
@@ -240,7 +240,7 @@ body {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -271,13 +271,24 @@ body {
   opacity: 0.7;
 }
 
-.crumb-note {
+.breadcrumb .crumb-note {
   flex: none;
+  gap: 4px;
   min-width: 0;
   max-width: 40ch;
+  height: 26px;
+  padding: 0 8px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
   background: var(--bg-soft);
+  border-color: transparent;
+  border-radius: 6px;
+}
+
+.breadcrumb .crumb-note:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--text) 8%, var(--bg-soft));
+  border-color: transparent;
 }
 
 .crumb-note > span {
@@ -286,19 +297,19 @@ body {
   white-space: nowrap;
 }
 
-.crumb-note .icon {
+.breadcrumb .crumb-note .icon {
   width: 12px;
   height: 12px;
   color: var(--text-muted);
 }
 
-.crumb-note:disabled {
+.breadcrumb .crumb-note:disabled {
   font-weight: 400;
   color: var(--text-muted);
   background: transparent;
 }
 
-.crumb-note:disabled .icon {
+.breadcrumb .crumb-note:disabled .icon {
   display: none;
 }
 
@@ -308,8 +319,9 @@ body {
   gap: 1px;
   padding: 2px;
   margin: 0 4px;
+  border: 1px solid var(--border);
   border-radius: 999px;
-  background: color-mix(in oklab, var(--text) 7%, transparent);
+  background: var(--bg-raised);
 }
 
 .mode-switch button {
@@ -338,9 +350,14 @@ body {
 }
 
 .mode-switch button[aria-pressed="true"] {
-  background: var(--bg-raised);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  padding: 0 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 500;
+}
+
+.mode-switch button[aria-pressed="true"]:hover {
+  color: var(--bg);
 }
 
 .mode-switch .icon {
@@ -911,7 +928,7 @@ button.status-item.chip[data-tone="warning"]:hover {
   font-size: 13px;
   text-align: left;
   color: var(--text-muted);
-  background: var(--bg-soft);
+  background: var(--bg-raised);
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 4px 12px;
