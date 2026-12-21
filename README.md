@@ -22,7 +22,7 @@ All functions in this document work:
 - end-to-end encryption of an S3 or folder storage: names and text of notes,
   a passphrase and a recovery code;
 - locked notes: single notes encrypted on disk with a vault password;
-- themes and the color of the app icon (20 variants);
+- themes (the default is Paper, with the serif font Literata) and the color of the app icon (20 variants);
 - settings in a separate window;
 - custom commands for a note, a folder, a vault or a file outside a vault.
 
@@ -1018,7 +1018,9 @@ The interface has no separate refresh function.
 
 ## Themes
 
-kknow has two built-in themes: Gruvbox dark and Gruvbox light. Other themes
+kknow has three built-in themes: Paper (the default for new installs), Gruvbox
+dark and Gruvbox light. Paper uses the serif font Literata for notes. A theme
+can set the variable `font-reading` for the note font. Other themes
 are manifests in the vault's `.kknow/themes/<name>.json` or in the shared
 themes folder. It is a set of values for style variables, not a
 stylesheet.
@@ -1063,7 +1065,7 @@ shared". It overwrites the shared copy with the vault version. `kknow themes`
 shows the source of each theme: `built-in`, `vault`
 or `shared`.
 
-To change a built-in theme, put a file with the same name (`gruvbox.json` or
+To change a built-in theme, put a file with the same name (`paper.json`, `gruvbox.json` or
 `gruvbox-light.json`) into the shared folder or into a vault. That file
 replaces the built-in theme.
 

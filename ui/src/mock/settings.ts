@@ -5,6 +5,7 @@ import type {
   ThemeSet,
   UpdateStatus,
 } from "../api";
+import paper from "../../../crates/kknow-app/themes/paper.json";
 import { keepSettings, session } from "./store";
 import { emit, listen } from "./event";
 import type { Handlers } from "./handlers";
@@ -119,6 +120,16 @@ export const settingsHandlers = {
             "code-type": "#b57614",
             "code-function": "#427b58",
           },
+          warnings: [],
+        },
+        {
+          id: "paper",
+          name: paper.name,
+          author: paper.author,
+          base: "light",
+          source: "builtIn",
+          shadowsGlobal: false,
+          variables: paper.variables,
           warnings: [],
         },
       ],

@@ -448,7 +448,7 @@ export function keepSettings(settings: AppSettings): void {
 export function readSettings(): AppSettings {
   const fallback: AppSettings = {
     locale: localStorage.getItem("kknow:locale") ?? "ru",
-    theme: "light",
+    theme: "paper",
     noteLabel: "title",
     sidebarDensity: "normal",
     appIcon: "slate-blue",

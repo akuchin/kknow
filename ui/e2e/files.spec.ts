@@ -10,7 +10,7 @@ test("a standalone file from the list opens, saves and gives way to a note", asy
   const file = page.locator('#file-list button.note[data-path="/Users/me/src/kknow/README.md"]');
   await file.click();
   await expect(page.locator("#note-title")).toHaveText("README");
-  await expect(page.locator("#note-folder-text")).toHaveText("kknow");
+  await expect(page.locator("#note-path .crumb")).toHaveText(["kknow"]);
   await expect(file).toHaveClass(/active/);
   await expect(editorText(page)).toContainText("A notes app in Rust");
 
@@ -88,4 +88,11 @@ test("a file picked in the dialog opens a folded Files list", async ({ page }) =
   await expect(page.locator("#files-toggle")).toHaveAttribute("aria-expanded", "true");
   const file = page.locator('#file-list button.note[data-path="/Users/me/Desktop/draft.md"]');
   await expect(file).toHaveClass(/active/);
+});
+
+test("a file row shows only its name and the path is its tooltip", async ({ page }) => {
+  const file = page.locator('#file-list button.note[data-path="/Users/me/src/kknow/README.md"]');
+  await expect(file).toHaveAttribute("title", "/Users/me/src/kknow/README.md");
+  await expect(page.locator("#file-list .file-folder")).toHaveCount(0);
+  await expect(file).toHaveText("README.md");
 });

@@ -4,7 +4,7 @@ import { EditorView, gutter, lineNumbers } from "@codemirror/view";
 import { noteMarkers, openNoteOnLine } from "./agent-notes";
 import { bookmarkMarkers, bookmarksEnabled, toggleBookmarkAt } from "./bookmarks";
 
-const LINE = "calc(15px * var(--note-scale, 1) * 1.65)";
+const LINE = "calc(var(--note-font) * var(--note-scale, 1) * var(--note-line))";
 
 const numbers = new Compartment();
 
@@ -41,9 +41,9 @@ const theme = EditorView.theme({
     minWidth: "2ch",
     padding: "0 2px 0 10px",
     fontFamily: "var(--font-mono)",
-    fontSize: "0.75em",
+    fontSize: "calc(11.5px * var(--note-scale, 1))",
     fontVariantNumeric: "tabular-nums",
-    color: "color-mix(in oklab, var(--text-muted) 75%, transparent)",
+    color: "var(--line-number)",
   },
   ".cm-lineNumbers .cm-gutterElement.cm-gutterElement": { lineHeight: LINE },
 
@@ -60,7 +60,7 @@ const theme = EditorView.theme({
     flex: "none",
     width: "7px",
     height: "0.9em",
-    marginTop: "calc((1.65em - 0.9em) / 2)",
+    marginTop: "calc((1.72em - 0.9em) / 2)",
     backgroundColor: "var(--accent)",
     clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%)",
   },

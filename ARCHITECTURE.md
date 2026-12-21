@@ -783,7 +783,7 @@ a `README.md` from a repository, a draft on the desktop.
 - kknow gives the path to the shared folder at startup (`AppState::use_themes`),
   as with the path to the commands file. The code does not find the path
   itself. Tests must not read the real folder of the person who runs them.
-- Built-in themes (`gruvbox`, `gruvbox-light`) are manifests in
+- Built-in themes (`gruvbox`, `gruvbox-light`, `paper`) are manifests in
   `crates/kknow-app/themes/`, and `include_str!` puts them into the binary. The
   app comes from a release or Homebrew, and a new user has no theme files.
   Files in the app bundle or a copy into the shared folder at first start would
@@ -793,6 +793,19 @@ a `README.md` from a repository, a draft on the desktop.
   theme with the same `id` wins. Thus a user can change a built-in theme: put a
   file with its `id` into the shared folder. `shadowsGlobal` stays true only
   over a shared copy: a built-in theme has no file to update.
+- `paper` is the default theme (`DEFAULT_THEME`). A settings file that names a
+  theme keeps it: `save` writes the whole struct, so no migration is needed.
+  The window fallback for an unknown theme stays `light`, because the base
+  themes work without the theme list.
+- `font-reading` is the font of the note text. In `:root` it defaults to
+  `var(--font-text)`, so a theme that does not set it keeps its look. Only
+  `paper` sets Literata. The font is in `ui/src/fonts/literata/` and not on the
+  network: the CSP is `default-src 'self'`, and notes must work offline. Four
+  variable files (Latin and Cyrillic, normal and italic) cover all weights.
+- The sizes of a note (`--note-font`, `--note-line`, `--note-column`) are the
+  same for all themes and for Read mode and live preview. Thus a mode switch
+  does not move the text. The note scale is the variable `--note-scale` on both
+  views, because a fixed base size ignores a percent font size.
 - "Make shared" (`theme::share`) copies the file byte for byte. It does not
   build the manifest again. Thus the copy keeps the variables that this version
   does not know yet. The `id` comes from the window. Thus the core refuses any
@@ -1152,6 +1165,19 @@ Examples: publish a page to Confluence, run a linter, make an archive.
   strikethrough. The
   keys are ⌘⌥←/→, a frequent convention. In CodeMirror ⌘[ and ⌘] change the
   indentation.
+- The top bar shows the note name once. The vault dot, the folders and the
+  note menu button are one breadcrumb (`#note-path`): the note name is the
+  last part and opens the note menu, so a second text with the name is not
+  needed. `breadcrumbParts` makes the parts and has a unit test. Folder
+  parts are text, not links. A standalone file shows only its last folder.
+  The mode switch shows the label of the pressed mode only, to save width.
+- The status bar shows the cursor line in Live preview and Side by side and
+  words in Read mode, in the same segment: the cursor line is useful when you
+  edit, and words are useful when you read. `Editor` reports the line only when
+  it changes, so a typed letter does not redraw the bar.
+- Selected rows and the pressed line numbers button use a mix of `--text` and
+  `--bg-soft`, because the sidebar and the status bar are already `--bg-soft`;
+  plain `--bg-soft` would not show. Only theme variables stay in use.
 - Status bar (`ui/src/statusbar.ts`):
   - On the left are the vault items. First the vault name with a menu, then
     sync, then the message. Sync is a property of the vault, not of the
@@ -1172,7 +1198,9 @@ Examples: publish a page to Confluence, run a linter, make an archive.
   - A different vault with a problem gets a chip, for example
     "Archive 2024 · conflict: 2 files". The chip has a "Resolve" and "Sync"
     menu.
-  - The MCP lamp (`ui/src/window/mcp.ts`) is a dot and "MCP", before the gear.
+  - The MCP lamp (`ui/src/window/mcp.ts`) is a colored dot only, before the
+    gear. The dot color says the state, and the word "MCP" repeated a name that
+    the tooltip and `aria-label` already give.
     The setup of an agent must be easy to find, not only in the README.
     - The lamp shows the HTTP server of the app (`mcp_status`): green when
       it listens, gray when it is off, red when it could not start.

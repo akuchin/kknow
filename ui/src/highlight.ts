@@ -4,9 +4,30 @@ import { highlightCode, tags } from "@lezer/highlight";
 
 export const highlightStyle = HighlightStyle.define([
   { tag: tags.heading, color: "var(--heading)" },
-  { tag: tags.heading1, color: "var(--heading)", fontSize: "1.5em", fontWeight: "600" },
-  { tag: tags.heading2, color: "var(--heading)", fontSize: "1.25em", fontWeight: "600" },
-  { tag: tags.heading3, color: "var(--heading)", fontSize: "1.1em", fontWeight: "600" },
+  {
+    tag: tags.heading1,
+    color: "var(--heading)",
+    fontSize: "calc(34em / 18)",
+    fontWeight: "700",
+    letterSpacing: "-0.015em",
+  },
+  {
+    tag: tags.heading2,
+    color: "var(--heading)",
+    fontSize: "calc(21em / 18)",
+    fontWeight: "600",
+    fontStyle: "italic",
+  },
+  { tag: tags.heading3, color: "var(--heading)", fontSize: "1em", fontWeight: "600" },
+  {
+    tag: tags.processingInstruction,
+    fontFamily: "var(--font-mono)",
+    fontSize: "0.8em",
+    fontWeight: "400",
+    fontStyle: "normal",
+    letterSpacing: "normal",
+    color: "var(--text-muted)",
+  },
   { tag: tags.strong, fontWeight: "600" },
   { tag: tags.emphasis, fontStyle: "italic" },
   { tag: tags.link, color: "var(--accent)" },

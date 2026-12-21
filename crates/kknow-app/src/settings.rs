@@ -11,7 +11,7 @@ use crate::{Error, Result};
 pub const SETTINGS_FILE: &str = "settings.json";
 
 const DEFAULT_LOCALE: &str = "ru";
-const DEFAULT_THEME: &str = "light";
+const DEFAULT_THEME: &str = "paper";
 
 const NOTE_SCALE: RangeInclusive<u32> = 70..=200;
 const NOTE_SCALE_STEP: u32 = 10;
@@ -290,7 +290,7 @@ mod tests {
         let settings = AppSettings::default();
 
         assert_eq!(settings.locale, "ru");
-        assert_eq!(settings.theme, "light");
+        assert_eq!(settings.theme, "paper");
         assert_eq!(settings.note_label, NoteLabel::Title);
         assert_eq!(settings.sidebar_density, SidebarDensity::Normal);
         assert_eq!(settings.app_icon, AppIcon::SlateBlue);
@@ -362,6 +362,17 @@ mod tests {
     }
 
     #[test]
+    fn a_saved_theme_is_kept() {
+        let home = dir();
+        let path = AppSettings::path(home.path());
+        fs::write(&path, r#"{"theme":"light"}"#).unwrap();
+
+        let loaded = AppSettings::load(&path).unwrap();
+
+        assert_eq!(loaded.settings.theme, "light");
+    }
+
+    #[test]
     fn a_hand_edited_file_is_repaired_not_trusted() {
         let home = dir();
         let path = AppSettings::path(home.path());
@@ -375,7 +386,7 @@ mod tests {
 
         assert!(loaded.problem.is_none(), "разобрался — претензий нет");
         assert_eq!(loaded.settings.locale, "ru");
-        assert_eq!(loaded.settings.theme, "light");
+        assert_eq!(loaded.settings.theme, "paper");
         assert_eq!(
             loaded.settings.view_mode,
             ViewMode::Edit,

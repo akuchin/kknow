@@ -15,7 +15,8 @@ All of these give the same result:
 
 kknow adds the file to the **Files** section at the bottom of the sidebar. The
 list stays after a restart. kknow removes a file from the list if the file no
-longer exists.
+longer exists. Each row shows only the file name; the tooltip shows the full
+path.
 
 ## Fold the list
 
@@ -31,6 +32,9 @@ file, kknow opens a folded list, so you see the new row.
 
 If the file is inside a vault from the list, kknow opens it as a note of that
 vault, with links and search.
+
+The path above the note shows only the last folder name of the file, without a
+vault dot.
 
 A file outside any vault has no search, backlinks or bookmarks. `[[links]]`
 in the preview do not work. kknow saves the file with the same care as a note:

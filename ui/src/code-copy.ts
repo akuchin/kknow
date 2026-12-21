@@ -40,6 +40,8 @@ export function addCopyButtons(root: HTMLElement): void {
     const pre = code.parentElement!;
     if (pre.querySelector(":scope > .code-copy")) continue;
     pre.classList.add("has-copy");
+    const language = [...code.classList].find((name) => name.startsWith("language-"));
+    if (language) pre.dataset.language = language.slice("language-".length);
     pre.append(copyButton(() => code.textContent ?? ""));
   }
 }

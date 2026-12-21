@@ -169,11 +169,25 @@ stays as text and shows the error with the line number.
 <kbd>⌘⇧O</kbd> shows the headings of the note. Type to filter them and press
 <kbd>Enter</kbd> to go to a heading.
 
+## One typography
+
+Read mode, preview and live preview use the same note font, size (18 px), line
+height and column width (up to 620 px). The headings have the same sizes in
+both views. When you switch the mode, the text stays in place. The marks of
+Markdown (`#`, `**`, `[[`) show in a small monospace font on the line with the
+cursor. The current line has a soft background, and its line number is darker.
+
 ## Font size
 
 Each note has its own font size. Press <kbd>⌘=</kbd> for larger, <kbd>⌘−</kbd>
 for smaller and <kbd>⌘0</kbd> for the default. The range is 70% to 200%. The
 status bar has the same control with a slider.
+
+## Cursor line
+
+In Live preview and Side by side the status bar shows the line of the cursor,
+for example "Line 12". In Read mode it shows the number of words and the
+reading time.
 
 ## Line numbers
 

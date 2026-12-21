@@ -106,7 +106,9 @@ test("the font size of a note changes from the status bar", async ({ page }) => 
   const larger = await value.textContent();
   expect(parseInt(larger ?? "", 10)).toBeGreaterThan(100);
   await expect(page.locator("#preview")).toHaveCSS("font-size", /px$/);
-  expect(await page.locator("#preview").evaluate((node) => node.style.fontSize)).toBe(larger);
+  expect(
+    await page.locator("#preview").evaluate((node) => node.style.getPropertyValue("--note-scale")),
+  ).toBe(String(parseInt(larger!, 10) / 100));
 
   await noteRow(page, "Rust").click();
   await expect(value).toHaveText("100%");
@@ -271,14 +273,14 @@ test("Read mode has an even rhythm: one block gap, a tight line height, headings
   const preview = page.locator("#preview");
   const paragraph = page.locator("#preview p").first();
   const gap = await preview.evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--block-gap")));
-  expect(gap).toBeCloseTo(12.375, 1);
+  expect(gap).toBeCloseTo(13.5, 1);
   expect(
     await page.locator("#preview h1").first().evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--block-gap"))),
-  ).toBeCloseTo(12.375, 1);
+  ).toBeCloseTo(13.5, 1);
 
   const font = await paragraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
   const lineHeight = await paragraph.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
-  expect(Math.abs(lineHeight - font * 1.55)).toBeLessThan(0.5);
+  expect(Math.abs(lineHeight - font * 1.72)).toBeLessThan(0.5);
 
   const [h1, h2, first, second, articles, nothing] = await Promise.all([
     boxes(page, "#preview h1"),

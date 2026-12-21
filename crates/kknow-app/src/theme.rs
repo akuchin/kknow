@@ -17,6 +17,7 @@ const BUILT_IN: &[(&str, &str)] = &[
         "gruvbox-light",
         include_str!("../themes/gruvbox-light.json"),
     ),
+    ("paper", include_str!("../themes/paper.json")),
 ];
 
 pub const VARIABLES: &[&str] = &[
@@ -38,6 +39,7 @@ pub const VARIABLES: &[&str] = &[
     "code-type",
     "code-function",
     "font-text",
+    "font-reading",
     "font-mono",
 ];
 
@@ -556,7 +558,11 @@ mod tests {
         let set = load(None, None);
 
         let ids: Vec<&str> = set.themes.iter().map(|theme| theme.id.as_str()).collect();
-        assert_eq!(ids, ["gruvbox", "gruvbox-light"], "by name: Dark < Light");
+        assert_eq!(
+            ids,
+            ["gruvbox", "gruvbox-light", "paper"],
+            "by name: Dark < Light < Paper"
+        );
         assert!(set.problems.is_empty(), "{:?}", set.problems);
         for theme in &set.themes {
             assert_eq!(theme.source, Source::BuiltIn);
@@ -568,6 +574,29 @@ mod tests {
             );
             assert!(!theme.variables.is_empty(), "{}", theme.id);
         }
+    }
+
+    #[test]
+    fn paper_is_a_built_in_theme_without_warnings() {
+        let set = load(None, None);
+
+        let paper = set.themes.iter().find(|theme| theme.id == "paper").unwrap();
+        assert_eq!(paper.base, Base::Light);
+        assert_eq!(paper.source, Source::BuiltIn);
+        assert!(paper.warnings.is_empty(), "{:?}", paper.warnings);
+        assert!(paper.variables["font-reading"].starts_with("\"Literata\""));
+    }
+
+    #[test]
+    fn a_theme_can_set_the_reading_font() {
+        let theme = Theme::parse(
+            "serif",
+            r#"{"name":"Serif","variables":{"font-reading":"Georgia, serif"}}"#,
+        )
+        .unwrap();
+
+        assert!(theme.warnings.is_empty(), "{:?}", theme.warnings);
+        assert_eq!(theme.variables["font-reading"], "Georgia, serif");
     }
 
     #[test]

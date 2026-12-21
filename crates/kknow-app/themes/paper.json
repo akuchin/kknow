@@ -1,0 +1,25 @@
+{
+  "name": "Paper",
+  "author": "kknow",
+  "base": "light",
+  "variables": {
+    "bg": "#fbf8f1",
+    "bg-soft": "#f1e8d6",
+    "bg-raised": "#fffdf8",
+    "border": "#e3dbc9",
+    "text": "#2a2620",
+    "text-muted": "#6f6656",
+    "heading": "#2a2620",
+    "accent": "#9a3f1c",
+    "accent-soft": "#f1e8d6",
+    "selection": "#ead9b8",
+    "danger": "#a1260d",
+    "code-keyword": "#8a2c0d",
+    "code-string": "#4f6b1d",
+    "code-comment": "#6f6656",
+    "code-number": "#7a3e6b",
+    "code-type": "#7c5410",
+    "code-function": "#2f5f57",
+    "font-reading": "\"Literata\", Georgia, serif"
+  }
+}
