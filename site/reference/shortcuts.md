@@ -31,7 +31,8 @@ same in any keyboard layout, for example in Russian.
 
 | Keys | Action |
 |---|---|
-| <kbd>⌘K</kbd>, <kbd>⌘⇧P</kbd> | search in all vaults |
+| <kbd>⌘K</kbd> | search in all vaults |
+| <kbd>⌘⇧P</kbd> | command palette |
 | <kbd>↑</kbd> <kbd>↓</kbd>, <kbd>Enter</kbd> | select and open a result in the palette |
 | <kbd>⌘F</kbd> | search in the open note, in every view mode and in the trash view (replace only in the editor) |
 | <kbd>⌘G</kbd>, <kbd>⌘⇧G</kbd> | next and previous match |

@@ -1,7 +1,8 @@
 import type { Command, KeyBinding } from "@codemirror/view";
 
 const DEFAULTS = {
-  "palette.open": ["Mod-k", "Mod-Shift-p"],
+  "palette.open": ["Mod-k"],
+  "palette.commands": ["Mod-Shift-p"],
   "note.new": ["Mod-n"],
   "file.open": ["Mod-o"],
   "note.save": ["Mod-s"],

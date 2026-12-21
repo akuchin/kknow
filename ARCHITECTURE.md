@@ -1360,7 +1360,20 @@ Examples: publish a page to Confluence, run a linter, make an archive.
   The palette is in `document.body`, not in `#app`. While it is open, it
   blurs the window behind it (`body[data-palette="open"] #app`). A blur on a
   parent would also blur the palette.
-- Two keys open the palette: ⌘K and ⌘⇧P. Plain ⌘P stays for printing.
+- Two keys open the palette: ⌘K (search) and ⌘⇧P (commands). Plain ⌘P stays
+  for printing.
+- The palette has one window and three modes: search, commands and outline.
+  The mode comes from the input: a leading `>` means commands, as in VS Code.
+  So ⌘⇧P only opens the window with `>`, and the user can switch by typing or
+  deleting the character. The rows of the commands reuse the rows of the
+  notes, so the arrows and the mouse work the same way.
+- The list of commands is built again on each open and each input change
+  (`contextCommands()` in `ui/src/window/palette.ts`): a command that does not
+  apply (a note command with no note, the current mode, Git outside a git
+  vault, the selection commands with no selection) is not listed. The filter
+  and the order are pure functions in `ui/src/command-filter.ts`. The last 5
+  commands that were run are in `localStorage` (`kknow:recent-commands`) on
+  this computer only; a recent command that does not apply now is not shown.
 - The palette has no state of its own. Notes, actions and the open history are
   in the zones of the window. `ui/src/window/palette.ts` gives them to the
   palette through `PaletteHost`.
@@ -2336,7 +2349,8 @@ saw nothing. A guard test forbids `console.error` in `ui/src/settings`.
 - ⌘N — new note.
 - ⌘O — open a standalone file.
 - ⌘S — save now.
-- ⌘K and ⌘⇧P — search palette. Esc in it closes it.
+- ⌘K — search palette. Esc in it closes it.
+- ⌘⇧P — command palette (the same window, the field starts with `>`).
 - ⌘F — search in the open note.
 - ⌘⇧O — go to a heading of the open note, as "Go to symbol" in VS Code.
 - ⌘E — next note mode.
@@ -2367,7 +2381,7 @@ Each key belongs to an action: a named thing the user can do (`note.new`,
 
 A hint shows the key as the system writes it: `⇧⌘B` on macOS (Apple order
 ⌃⌥⇧⌘), `Ctrl+Shift+B` on Windows and Linux. The first key of an action is
-the one that hints show; the others are aliases (⌘⇧P for the palette).
+the one that hints show; the others are aliases.
 
 The locales have no keys: a label names the action, and the code adds the
 key. A key inside a sentence is a placeholder (`{{key}}`, `{{submit}}`). A

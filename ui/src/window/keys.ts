@@ -36,6 +36,7 @@ const windowActions: [Action, () => boolean | void][] = [
   ["bookmark.next", () => goToAdjacentBookmark(1)],
   ["bookmark.previous", () => goToAdjacentBookmark(-1)],
   ["palette.open", () => palette.open()],
+  ["palette.commands", () => palette.openCommands()],
   ["note.find", () => openFind()],
   ["note.outline", () => palette.openOutline()],
   ["settings.open", () => void openSettings()],

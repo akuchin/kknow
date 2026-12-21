@@ -32,6 +32,7 @@ import { showError } from "./errors";
 
 const ACTION_LABELS: Record<Exclude<Action, FixedAction>, Key> = {
   "palette.open": "settings.keys.action.palette.open",
+  "palette.commands": "settings.keys.action.palette.commands",
   "note.new": "settings.keys.action.note.new",
   "file.open": "settings.keys.action.file.open",
   "note.save": "settings.keys.action.note.save",

@@ -3,12 +3,24 @@ import { iconMarkup } from "./icons";
 import { matches, shortcut, type Action } from "./actions";
 import { t, type Key } from "./i18n";
 import type { Heading } from "./outline";
+import {
+  orderCommands,
+  parseRecent,
+  rememberCommand,
+  type CommandGroup,
+} from "./command-filter";
 
 const SEARCH_DELAY = 150;
 
 const WORKING_DELAY = 250;
 
 const RECENT_LIMIT = 8;
+
+const COMMAND_PREFIX = ">";
+
+const RECENT_COMMANDS_KEY = "kknow:recent-commands";
+
+type PaletteMode = "search" | "commands" | "outline";
 
 type Scope = "all" | "title" | "tag" | "bookmarks" | "tasks";
 
@@ -30,6 +42,11 @@ export interface PaletteAction {
   run: () => void;
 }
 
+export interface PaletteCommand extends PaletteAction {
+  id: string;
+  group: CommandGroup;
+}
+
 export interface PaletteHost {
   search(query: string): Promise<GlobalResult[]>;
   scope(): string;
@@ -42,7 +59,7 @@ export interface PaletteHost {
   tasks(): Promise<TaskView[]>;
   openTask(id: string, line: number): void;
   create(name: string): void;
-  actions(): PaletteAction[];
+  commands(): PaletteCommand[];
   headings(): Heading[];
   goToHeading(heading: Heading): void;
 }
@@ -56,6 +73,8 @@ interface Row {
   line?: number;
   heading?: Heading;
   task?: boolean;
+  command?: PaletteCommand;
+  section?: string;
 }
 
 function nameable(query: string): boolean {
@@ -76,6 +95,7 @@ export class Palette {
 
   private scope: Scope = "all";
   private outline = false;
+  private mode: PaletteMode = "search";
   private rows: Row[] = [];
   private selected = 0;
   private timer: number | undefined;
@@ -128,7 +148,7 @@ export class Palette {
     this.actions = dialog.querySelector<HTMLDivElement>("#palette-actions")!;
     this.count = dialog.querySelector<HTMLSpanElement>("#palette-count")!;
 
-    this.input.oninput = () => this.schedule();
+    this.input.oninput = () => this.onInput();
     this.input.onkeydown = (event) => this.onKey(event);
 
     this.chips.onclick = (event) => {
@@ -149,12 +169,16 @@ export class Palette {
     };
   }
 
+  openCommands(): void {
+    this.open(COMMAND_PREFIX);
+  }
+
   open(query = "", scope: Scope = "all"): void {
     this.setOutline(false);
     if (this.dialog.open) {
       this.renderActions();
       this.input.value = query;
-      this.input.select();
+      this.selectInput(query);
       this.setScope(scope, { silent: true });
       void this.run();
       return;
@@ -165,9 +189,14 @@ export class Palette {
 
     document.body.dataset.palette = "open";
     this.dialog.showModal();
-    this.input.select();
+    this.selectInput(query);
     this.renderActions();
     void this.run();
+  }
+
+  private selectInput(query: string): void {
+    if (query.startsWith(COMMAND_PREFIX)) this.input.setSelectionRange(query.length, query.length);
+    else this.input.select();
   }
 
   openOutline(): void {
@@ -186,8 +215,36 @@ export class Palette {
 
   private setOutline(on: boolean): void {
     this.outline = on;
-    this.dialog.dataset.mode = on ? "outline" : "search";
-    this.input.placeholder = t(on ? "palette.outlinePlaceholder" : "palette.placeholder");
+    this.syncMode();
+  }
+
+  private syncMode(): PaletteMode {
+    this.mode = this.outline
+      ? "outline"
+      : this.input.value.startsWith(COMMAND_PREFIX)
+        ? "commands"
+        : "search";
+    this.dialog.dataset.mode = this.mode;
+    this.input.placeholder = t(
+      this.mode === "outline"
+        ? "palette.outlinePlaceholder"
+        : this.mode === "commands"
+          ? "palette.commandsPlaceholder"
+          : "palette.placeholder",
+    );
+    return this.mode;
+  }
+
+  private onInput(): void {
+    const before = this.mode;
+    const after = this.syncMode();
+    if (after === "commands" && before !== "commands") this.setScope("all", { silent: true });
+    if (after === "commands" || before === "commands") {
+      window.clearTimeout(this.timer);
+      void this.run();
+      return;
+    }
+    this.schedule();
   }
 
   private setScope(scope: Scope, options: { silent?: boolean } = {}): void {
@@ -213,8 +270,14 @@ export class Palette {
   }
 
   private async run(): Promise<void> {
+    this.syncMode();
     const text = this.input.value.trim();
     const ticket = ++this.issued;
+
+    if (this.mode === "commands") {
+      this.runCommands(text.slice(COMMAND_PREFIX.length).trim());
+      return;
+    }
 
     if (this.outline) {
       this.runOutline(text);
@@ -270,6 +333,27 @@ export class Palette {
       if (ticket !== this.issued) return;
       this.show([], this.resultsTitle(text), t("palette.broken"), "found");
     }
+  }
+
+  private runCommands(filter: string): void {
+    const all = this.host.commands();
+    const { recent, rest } = orderCommands(all, filter, parseRecent(localStorage.getItem(RECENT_COMMANDS_KEY)));
+    const rows = [
+      ...recent.map((command, index) => this.commandRow(command, index === 0 ? t("palette.recentCommands") : undefined)),
+      ...rest.map((command, index) =>
+        this.commandRow(command, index === 0 && recent.length > 0 ? t("palette.commands") : undefined),
+      ),
+    ];
+    this.show(rows, recent.length > 0 ? "" : t("palette.commands"), t("palette.noCommands"), "outline", all.length);
+  }
+
+  private commandRow(command: PaletteCommand, section?: string): Row {
+    return { id: command.id, title: command.label, folder: null, snippet: null, command, section };
+  }
+
+  private remember(command: PaletteCommand): void {
+    const recent = rememberCommand(parseRecent(localStorage.getItem(RECENT_COMMANDS_KEY)), command.id);
+    localStorage.setItem(RECENT_COMMANDS_KEY, JSON.stringify(recent));
   }
 
   private async runBookmarks(text: string, ticket: number): Promise<void> {
@@ -390,8 +474,18 @@ export class Palette {
     this.rows = rows;
     this.selected = 0;
     this.label.textContent = label;
+    this.label.hidden = label === "";
 
-    this.list.replaceChildren(...rows.map((row, index) => this.rowItem(row, index)));
+    this.list.replaceChildren(
+      ...rows.flatMap((row, index) => {
+        const item = this.rowItem(row, index);
+        if (!row.section) return [item];
+        const header = document.createElement("li");
+        header.className = "palette-section";
+        header.textContent = row.section;
+        return [header, item];
+      }),
+    );
     this.message.textContent = empty;
     this.message.hidden = rows.length > 0;
     this.count.textContent =
@@ -419,7 +513,15 @@ export class Palette {
     const mark = document.createElement("span");
     mark.className = "palette-icon";
     mark.innerHTML = iconMarkup(
-      row.heading ? "heading" : row.task ? "task" : row.line === undefined ? "note" : "bookmark",
+      row.command
+        ? "palette"
+        : row.heading
+          ? "heading"
+          : row.task
+            ? "task"
+            : row.line === undefined
+              ? "note"
+              : "bookmark",
     );
     if (row.heading) button.style.setProperty("--level", String(row.heading.level - 1));
 
@@ -455,6 +557,12 @@ export class Palette {
       button.append(vault);
     }
 
+    if (row.command?.action) {
+      const hint = document.createElement("kbd");
+      hint.textContent = shortcut(row.command.action);
+      button.append(hint);
+    }
+
     if (row.folder || row.line !== undefined) {
       const folder = document.createElement("span");
       folder.className = "palette-meta";
@@ -469,12 +577,13 @@ export class Palette {
 
   private renderActions(): void {
     this.actions.replaceChildren(
-      ...this.host.actions().map((action) => {
+      ...this.host.commands().map((action) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "palette-action";
         button.onclick = () => {
           this.close();
+          this.remember(action);
           action.run();
         };
 
@@ -526,13 +635,18 @@ export class Palette {
     }
 
     const name = this.input.value.trim();
-    if (this.outline || this.scope !== "all" || !nameable(name)) return;
+    if (this.mode !== "search" || this.scope !== "all" || !nameable(name)) return;
     this.close();
     this.host.create(name);
   }
 
   private pick(row: Row): void {
     this.close();
+    if (row.command) {
+      this.remember(row.command);
+      row.command.run();
+      return;
+    }
     if (row.heading) {
       this.host.goToHeading(row.heading);
       return;

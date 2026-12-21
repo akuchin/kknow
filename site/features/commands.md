@@ -11,7 +11,9 @@ You can attach your own program to a note, a folder or a vault. For example:
 
 - In the window, open the row menu in the tree (**⋯** or right-click). Each
   command has a key on the right, for example <kbd>1</kbd> for the first one.
-- The <kbd>⌘K</kbd> palette shows the commands of the open note.
+- The <kbd>⌘⇧P</kbd> [command palette](/features/search#command-palette) and the
+  "Actions" section of the <kbd>⌘K</kbd> palette show the commands of the open
+  note.
 - The ▶ button in the note header runs the last command again.
 - In the terminal, use `kknow commands` and `kknow run`.
 
