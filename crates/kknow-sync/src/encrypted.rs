@@ -311,14 +311,14 @@ mod tests {
     fn the_storage_shows_no_name_and_no_text() {
         let (storage, key) = encrypted_storage();
         let (_dir, mut vault) = device(&[
-            ("Health/Diagnosis.md", "# Secret\n\nflu"),
+            ("Health/Diagnosis.md", "# Secret\n\nInfluenza"),
             (".kknow/bookmarks.json", "{\"Health/Diagnosis\": []}"),
         ]);
 
         engine(&storage, &key).run(&mut vault).unwrap();
 
         let all = everything(&storage);
-        for secret in ["Health", "Diagnosis", "Secret", "flu", "bookmarks"] {
+        for secret in ["Health", "Diagnosis", "Secret", "Influenza", "bookmarks"] {
             assert!(!all.contains(secret), "{secret} leaks:\n{all}");
         }
         let plain: Vec<String> = storage
