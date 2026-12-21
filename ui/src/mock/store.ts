@@ -116,7 +116,8 @@ export const notes: MockNote[] = [
       "<!-- confluence: 987654321 -->\n# kknow\n\nA project in [[Rust]].\n\n## Plans\n\n- stage 3: search\n\n" +
       '```rust\n// entry point\nfn main() {\n    let name = "kknow";\n    println!("{name}");\n}\n```\n',
     html:
-      `<h1>kknow</h1><p>A project in <a href="kknow://note/Rust">Rust</a>.</p><h2>Plans</h2><ul><li>stage 3: search</li></ul>` +
+      `<h1>${line(2)}kknow</h1><p>${line(4)}A project in <a href="kknow://note/Rust">Rust</a>.</p><h2>${line(6)}Plans</h2><ul><li>${line(8)}stage 3: search</li></ul>` +
+      line(10, true) +
       '<pre><code class="language-rust">// entry point\nfn main() {\n    let name = &quot;kknow&quot;;\n    println!(&quot;{name}&quot;);\n}\n</code></pre>',
   },
   {
