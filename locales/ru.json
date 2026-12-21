@@ -614,6 +614,7 @@
   "theme.dark": "тёмная",
   "theme.builtIn.gruvbox": "Gruvbox тёмная",
   "theme.builtIn.gruvbox-light": "Gruvbox светлая",
+  "theme.builtIn.paper": "Paper",
   "problem.theme.file": "{{path}}: {{detail}}",
   "problem.theme.noName": "{{path}}: у темы нет имени",
   "problem.theme.unknownVariable": "{{variable}}: интерфейс не знает такой переменной",

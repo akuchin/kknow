@@ -322,7 +322,7 @@ export function noteKey(vaultId: string, id: string): string {
 export function applyScale(): void {
   const scale = state.note ? scaleOf(positionKey(state.note)) : defaultScale();
   editor.setScale(scale);
-  el.preview.style.fontSize = scale === 1 ? "" : `${scale * 100}%`;
+  el.preview.style.setProperty("--note-scale", String(scale));
   status.setScale(state.note ? scale : null, defaultScale());
 }
 

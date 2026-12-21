@@ -13,7 +13,13 @@ import {
   setSearchQuery,
 } from "@codemirror/search";
 import { EditorSelection, EditorState, type StateEffect } from "@codemirror/state";
-import { EditorView, drawSelection, keymap } from "@codemirror/view";
+import {
+  EditorView,
+  drawSelection,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  keymap,
+} from "@codemirror/view";
 
 import {
   agentNotes,
@@ -58,19 +64,25 @@ import { addNoteInCell } from "./table-widget";
 const theme = EditorView.theme({
   "&": {
     height: "100%",
-    fontSize: "calc(15px * var(--note-scale, 1))",
+    fontSize: "calc(var(--note-font) * var(--note-scale, 1))",
     backgroundColor: "transparent",
     color: "var(--text)",
   },
   ".cm-content": {
-    fontFamily: "var(--font-text)",
-    lineHeight: "1.65",
+    fontFamily: "var(--font-reading)",
+    lineHeight: "var(--note-line)",
     padding: "24px 28px 40vh 6px",
+    maxWidth: "var(--note-column)",
     caretColor: "var(--accent)",
     minWidth: "0",
   },
+  ".cm-activeLineGutter": { backgroundColor: "transparent" },
+  ".cm-lineNumbers .cm-activeLineGutter": { color: "var(--text)", fontWeight: "600" },
   "&.cm-focused": { outline: "none" },
-  ".cm-scroller": { overflow: "auto" },
+  ".cm-scroller": {
+    overflow: "auto",
+    paddingInline: "max(0px, calc((100% - var(--note-column)) / 2))",
+  },
   ".cm-selectionBackground, ::selection": {
     backgroundColor: "var(--selection) !important",
   },
@@ -126,9 +138,9 @@ const theme = EditorView.theme({
     backgroundColor: "var(--bg-raised)",
     color: "var(--text)",
     border: "1px solid var(--border)",
-    borderRadius: "8px",
+    borderRadius: "10px",
     padding: "4px",
-    boxShadow: "0 6px 24px color-mix(in oklab, black 18%, transparent)",
+    boxShadow: "0 6px 24px color-mix(in oklab, black 14%, transparent)",
   },
   ".cm-tooltip.cm-tooltip-autocomplete > ul": {
     fontFamily: "var(--font-text)",
@@ -140,12 +152,14 @@ const theme = EditorView.theme({
     borderRadius: "5px",
   },
   ".cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]": {
-    backgroundColor: "color-mix(in oklab, var(--accent) 22%, transparent)",
+    backgroundColor: "var(--bg-soft)",
     color: "var(--text)",
   },
   ".cm-completionMatchedText": { textDecoration: "none", fontWeight: "600" },
   ".cm-completionDetail": {
-    marginLeft: "0.8em",
+    display: "block",
+    marginLeft: "0",
+    fontSize: "12px",
     fontStyle: "normal",
     color: "var(--text-muted)",
   },
@@ -299,6 +313,8 @@ export class Editor {
       extensions: [
         history(),
         drawSelection(),
+        highlightActiveLine(),
+        highlightActiveLineGutter(),
         search({ top: true }),
         tableEditing(),
         EditorState.phrases.of(PHRASES),

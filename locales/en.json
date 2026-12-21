@@ -597,6 +597,7 @@
   "theme.dark": "dark",
   "theme.builtIn.gruvbox": "Gruvbox Dark",
   "theme.builtIn.gruvbox-light": "Gruvbox Light",
+  "theme.builtIn.paper": "Paper",
   "problem.theme.file": "{{path}}: {{detail}}",
   "problem.theme.noName": "{{path}}: the theme has no name",
   "problem.theme.unknownVariable": "{{variable}}: the interface has no such variable",

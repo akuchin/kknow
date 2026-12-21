@@ -196,6 +196,7 @@ class CodeWidget extends WidgetType {
   toDOM(view: EditorView): HTMLElement {
     const box = document.createElement("pre");
     box.className = "cm-code-block";
+    if (this.language) box.dataset.language = this.language;
     paintCode(box, this.source, this.language);
     box.title = t("editor.code.edit");
     box.onclick = (event) => {

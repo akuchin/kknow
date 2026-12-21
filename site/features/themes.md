@@ -2,8 +2,31 @@
 
 ## Built-in themes
 
-kknow has two built-in themes: **Gruvbox dark** and **Gruvbox light**. Select a
-theme in the gear menu in the status bar, or in **Settings → Appearance**.
+kknow has three built-in themes: **Paper**, **Gruvbox dark** and **Gruvbox
+light**. A new install starts with Paper: warm paper colors, headings in the
+text color, and the serif font Literata for notes. A saved choice stays as it
+is. Select a theme in the gear menu in the status bar, or in
+**Settings → Appearance**.
+
+The light and dark base themes are always available. They need no theme file.
+
+### The font of the notes
+
+The variable `font-reading` sets the font of the note text in Read mode,
+preview and live preview. A theme that does not set it uses `font-text`, so
+the fonts of the other themes do not change. Paper sets it to Literata.
+Literata is in the app, so it works with no network.
+
+```json
+{
+  "name": "Georgia",
+  "base": "light",
+  "variables": { "font-reading": "Georgia, serif" }
+}
+```
+
+All themes use the same note sizes: 18 px text, a column of up to 620 px, and
+the same heading sizes in the preview and in the editor.
 
 ## Your own theme
 
@@ -34,8 +57,8 @@ On macOS and Linux, the shared folder is `~/.config/kknow/themes/`, or
 **Settings → Appearance** has a button that opens it. A vault theme has a
 **Make shared** button that copies it there.
 
-To change a built-in theme, put a file with its name (`gruvbox.json` or
-`gruvbox-light.json`) into the shared folder or into a vault.
+To change a built-in theme, put a file with its name (`paper.json`, `gruvbox.json`
+or `gruvbox-light.json`) into the shared folder or into a vault.
 
 ## Safety
 

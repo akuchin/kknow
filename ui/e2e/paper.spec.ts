@@ -1,0 +1,60 @@
+import { expect, test } from "@playwright/test";
+
+import { editorText, noteRow, openWindow, t } from "./window";
+
+test.beforeEach(async ({ page }) => {
+  await openWindow(page);
+  await noteRow(page, "Rust").click();
+  await expect(page.locator("#note-title")).toHaveText("Rust");
+});
+
+test("paper sets one reading font and size for the preview and the editor", async ({ page }) => {
+  const paragraph = page.locator(".preview p").first();
+  const content = editorText(page);
+  await expect(paragraph).toBeVisible();
+
+  const family = (locator: typeof paragraph) =>
+    locator.evaluate((node) => getComputedStyle(node).fontFamily);
+  const size = (locator: typeof paragraph) =>
+    locator.evaluate((node) => getComputedStyle(node).fontSize);
+
+  expect(await family(paragraph)).toMatch(/^"?Literata/);
+  expect(await family(content)).toMatch(/^"?Literata/);
+  expect(await size(paragraph)).toBe("18px");
+  expect(await size(content)).toBe(await size(paragraph));
+  expect(await page.evaluate(() => document.fonts.check("18px Literata"))).toBe(true);
+});
+
+test("paper headings use the heading color and the second level is italic", async ({ page }) => {
+  await noteRow(page, "Reading").click();
+  const heading = page.locator(".preview h2").first();
+  await expect(heading).toBeVisible();
+
+  const style = await heading.evaluate((node) => ({
+    color: getComputedStyle(node).color,
+    italic: getComputedStyle(node).fontStyle,
+    expected: (() => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--heading)";
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    })(),
+  }));
+  expect(style.color).toBe(style.expected);
+  expect(style.italic).toBe("italic");
+});
+
+test("a theme without a reading font keeps the text font", async ({ page }) => {
+  await page.locator("#status-more").click();
+  await page.locator(".menu .menu-item", { hasText: new RegExp(`^${t("theme.light")}$`) }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+
+  const paragraph = page.locator(".preview p").first();
+  const [reading, text] = await paragraph.evaluate((node) => {
+    const root = getComputedStyle(document.documentElement);
+    return [getComputedStyle(node).fontFamily, root.getPropertyValue("--font-text").trim()];
+  });
+  expect(reading).toBe(text);
+});

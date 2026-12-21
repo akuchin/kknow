@@ -85,6 +85,7 @@ export function addListMark(state: EditorState, mark: Node, marks: Range<Decorat
     const to = spaceEnd(state, taskMarker.to);
     if (inside(state, from, to)) return;
     const done = state.doc.sliceString(taskMarker.from + 1, taskMarker.from + 2) !== " ";
+    if (done) marks.push(Decoration.line({ class: "cm-task-done" }).range(state.doc.lineAt(from).from));
     marks.push(
       Decoration.replace({ widget: new TaskWidget(done, taskMarker.from + 1 - from) }).range(
         from,

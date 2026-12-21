@@ -1,3 +1,39 @@
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(./fonts/literata/literata-latin-wght-normal.woff2) format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(./fonts/literata/literata-cyrillic-wght-normal.woff2) format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(./fonts/literata/literata-latin-wght-italic.woff2) format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(./fonts/literata/literata-cyrillic-wght-italic.woff2) format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+
 :root {
   --bg: #ffffff;
   --bg-soft: #f6f6f4;
@@ -18,7 +54,12 @@
   --code-type: #0969da;
   --code-function: #4a5cd6;
   --font-text: -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-reading: var(--font-text);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --note-font: 18px;
+  --note-line: 1.72;
+  --note-column: 620px;
+  --line-number: color-mix(in oklab, var(--text-muted) 75%, var(--border));
   --sidebar: 260px;
   --aside: 240px;
   --ok: #3f8f4f;
@@ -129,13 +170,8 @@ body {
   display: none;
 }
 
-#app[data-mode="read"] .preview-pane {
-  font-size: 16.5px;
-}
-
 #app[data-mode="read"] .preview {
-  padding: 36px max(32px, calc((100% - 720px) / 2));
-  line-height: 1.55;
+  padding: 36px max(32px, calc((100% - var(--note-column)) / 2));
 }
 
 #app[data-mode="read"] .panel {
@@ -1416,6 +1452,12 @@ img.note-image {
   text-align: center;
 }
 
+.cm-task-done,
+.preview li:has(> input[type="checkbox"]:checked) {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
 .cm-task-box {
   margin: 0 0.4em 0 0;
   vertical-align: -0.1em;
@@ -1424,7 +1466,9 @@ img.note-image {
 }
 
 .cm-inline-code {
-  background: color-mix(in oklab, var(--text) 7%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--bg-soft);
   border-radius: 4px;
   padding: 1px 4px;
 }
@@ -1600,6 +1644,19 @@ img.note-image {
   color: var(--accent);
 }
 
+.cm-activeLine {
+  position: relative;
+}
+
+.cm-activeLine::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: var(--bg-soft);
+  border-radius: 4px;
+}
+
 .cm-code-widget {
   padding: 8px 0;
 }
@@ -1611,7 +1668,7 @@ img.note-image {
   background: var(--bg-soft);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.8em;
   overflow-x: auto;
   cursor: text;
   user-select: text;
@@ -1842,7 +1899,7 @@ img.note-image {
 .cm-code-line {
   position: relative;
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.8em;
   padding: 0 12px;
 }
 
@@ -1890,8 +1947,10 @@ img.note-image {
 .preview {
   flex: 1;
   overflow-y: auto;
-  padding: 24px 28px;
-  line-height: 1.55;
+  padding: 24px max(28px, calc((100% - var(--note-column)) / 2));
+  font-family: var(--font-reading);
+  font-size: calc(var(--note-font) * var(--note-scale, 1));
+  line-height: var(--note-line);
   --block-gap: 0.75em;
 }
 
@@ -1925,12 +1984,6 @@ img.note-image {
   top: calc(12px + 0.35em);
 }
 
-@property --preview-font {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 16px;
-}
-
 @property --text-line {
   syntax: "<length>";
   inherits: true;
@@ -1939,8 +1992,7 @@ img.note-image {
 
 #app[data-mode="read"][data-line-numbers="true"] .preview {
   position: relative;
-  --preview-font: 1em;
-  --line-gutter: max(72px, calc((100% - 720px) / 2));
+  --line-gutter: max(72px, calc((100% - var(--note-column)) / 2));
   padding-left: var(--line-gutter);
 }
 
@@ -1956,12 +2008,12 @@ img.note-image {
   width: calc(var(--line-gutter) - 30px);
   text-align: right;
   font-family: var(--font-mono);
-  font-size: calc(var(--preview-font) * 0.75);
+  font-size: calc(11.5px * var(--note-scale, 1));
   line-height: var(--text-line);
   font-weight: normal;
   font-style: normal;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in oklab, var(--text-muted) 75%, transparent);
+  color: var(--line-number);
   pointer-events: none;
   user-select: none;
 }
@@ -2010,6 +2062,21 @@ img.note-image {
 .preview h5,
 .preview h6 {
   color: var(--heading);
+  font-family: var(--font-reading);
+  font-size: 1em;
+  font-weight: 600;
+  font-style: normal;
+}
+
+.preview h1 {
+  font-size: calc(34em / 18);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.preview h2 {
+  font-size: calc(21em / 18);
+  font-style: italic;
 }
 
 .preview a {
@@ -2038,7 +2105,7 @@ img.note-image {
 
 .preview code {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.8em;
   background: var(--bg-soft);
   border-radius: 4px;
   padding: 1px 4px;
@@ -2068,6 +2135,25 @@ img.note-image {
   overflow-x: auto;
   padding: 12px 14px;
   border-radius: inherit;
+}
+
+.cm-code-block[data-language]::before,
+.preview pre.has-copy[data-language]::before {
+  content: attr(data-language);
+  display: block;
+  padding: 8px 14px 0;
+  font-family: var(--font-text);
+  font-size: 11.5px;
+  line-height: 20px;
+  color: var(--text-muted);
+}
+
+.preview pre.has-copy[data-language]::before {
+  user-select: none;
+}
+
+.preview pre.has-copy[data-language] > code {
+  padding-top: 4px;
 }
 
 .code-copy {
@@ -2157,7 +2243,8 @@ pre.mermaid[data-error]::after {
 
 .preview blockquote {
   padding-left: 14px;
-  border-left: 3px solid var(--border);
+  border-left: 2px solid var(--border);
+  font-style: italic;
   color: var(--text-muted);
 }
 

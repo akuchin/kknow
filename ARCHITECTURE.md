@@ -783,7 +783,7 @@ a `README.md` from a repository, a draft on the desktop.
 - kknow gives the path to the shared folder at startup (`AppState::use_themes`),
   as with the path to the commands file. The code does not find the path
   itself. Tests must not read the real folder of the person who runs them.
-- Built-in themes (`gruvbox`, `gruvbox-light`) are manifests in
+- Built-in themes (`gruvbox`, `gruvbox-light`, `paper`) are manifests in
   `crates/kknow-app/themes/`, and `include_str!` puts them into the binary. The
   app comes from a release or Homebrew, and a new user has no theme files.
   Files in the app bundle or a copy into the shared folder at first start would
@@ -793,6 +793,19 @@ a `README.md` from a repository, a draft on the desktop.
   theme with the same `id` wins. Thus a user can change a built-in theme: put a
   file with its `id` into the shared folder. `shadowsGlobal` stays true only
   over a shared copy: a built-in theme has no file to update.
+- `paper` is the default theme (`DEFAULT_THEME`). A settings file that names a
+  theme keeps it: `save` writes the whole struct, so no migration is needed.
+  The window fallback for an unknown theme stays `light`, because the base
+  themes work without the theme list.
+- `font-reading` is the font of the note text. In `:root` it defaults to
+  `var(--font-text)`, so a theme that does not set it keeps its look. Only
+  `paper` sets Literata. The font is in `ui/src/fonts/literata/` and not on the
+  network: the CSP is `default-src 'self'`, and notes must work offline. Four
+  variable files (Latin and Cyrillic, normal and italic) cover all weights.
+- The sizes of a note (`--note-font`, `--note-line`, `--note-column`) are the
+  same for all themes and for Read mode and live preview. Thus a mode switch
+  does not move the text. The note scale is the variable `--note-scale` on both
+  views, because a fixed base size ignores a percent font size.
 - "Make shared" (`theme::share`) copies the file byte for byte. It does not
   build the manifest again. Thus the copy keeps the variables that this version
   does not know yet. The `id` comes from the window. Thus the core refuses any
