@@ -225,10 +225,18 @@ function toggleInline(marker: string) {
   };
 }
 
+export type InlineFormat = "bold" | "italic" | "strike";
+
+const INLINE_MARKERS: Record<InlineFormat, (view: EditorView) => boolean> = {
+  bold: toggleInline("**"),
+  italic: toggleInline("*"),
+  strike: toggleInline("~~"),
+};
+
 const formatKeymap = [
-  ...bindings("format.bold", toggleInline("**")),
-  ...bindings("format.italic", toggleInline("*")),
-  ...bindings("format.strike", toggleInline("~~")),
+  ...bindings("format.bold", INLINE_MARKERS.bold),
+  ...bindings("format.italic", INLINE_MARKERS.italic),
+  ...bindings("format.strike", INLINE_MARKERS.strike),
 ];
 
 const listKeymap = [
@@ -436,6 +444,15 @@ export class Editor {
     const view = this.view;
     const height = Math.max(0, scrolled - view.documentPadding.top);
     return view.state.doc.lineAt(view.lineBlockAtHeight(height).from).number;
+  }
+
+  hasSelection(): boolean {
+    return this.view.state.selection.ranges.some((range) => !range.empty);
+  }
+
+  format(kind: InlineFormat): void {
+    INLINE_MARKERS[kind](this.view);
+    this.view.focus();
   }
 
   getHeadings(): Heading[] {

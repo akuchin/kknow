@@ -3201,6 +3201,19 @@ body[data-palette="open"] #app {
   white-space: nowrap;
 }
 
+.palette[data-mode="commands"] :is(.palette-chips, #palette-actions-label, #palette-actions) {
+  display: none;
+}
+
+.palette-list .palette-section {
+  list-style: none;
+}
+
+.palette-row kbd {
+  flex: none;
+  margin-left: auto;
+}
+
 .palette[data-mode="outline"] :is(.palette-chips, #palette-actions-label, #palette-actions) {
   display: none;
 }

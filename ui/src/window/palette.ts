@@ -11,9 +11,10 @@ import type { LinkAnchors } from "../link-complete";
 import { scrollToLine } from "../preview-lines";
 import { t } from "../i18n";
 import { MODES } from "../note-mode";
-import { Palette } from "../palette";
+import { Palette, type PaletteCommand } from "../palette";
 import { currentTarget, openNoteCommands, runCommand } from "./commands";
 import { el } from "./dom";
+import { openFind } from "./find";
 import { createNote } from "./edits";
 import { editor } from "./editor";
 import { pickFile } from "./files";
@@ -60,51 +61,108 @@ export function initPalette(): void {
     create: (name) => void createNote(name),
     headings: () => editor.getHeadings(),
     goToHeading,
-    actions: () => [
-      ...openNoteCommands().map((command) => ({
-        label: command.name,
-        run: () => {
-          const target = currentTarget();
-          if (target) void runCommand(command, target);
-        },
-      })),
-      { label: t("palette.action.newNote"), action: "note.new", run: () => el.newNote.click() },
-      { label: t("palette.action.openFile"), action: "file.open", run: () => void pickFile() },
-      ...MODES.map((each) => ({
-        label: t("palette.action.mode", { mode: t(`mode.${each}`) }),
-        run: () => setMode(each),
-      })),
-      { label: t("palette.action.bookmark"), action: "bookmark.toggle", run: () => toggleCurrentBookmark() },
-      { label: t("palette.action.bookmarks"), action: "bookmark.list", run: () => palette.open("", "bookmarks") },
-      { label: t("palette.action.bookmarkNext"), action: "bookmark.next", run: () => goToAdjacentBookmark(1) },
-      {
-        label: t("palette.action.bookmarkPrevious"),
-        action: "bookmark.previous",
-        run: () => goToAdjacentBookmark(-1),
-      },
-      { label: t("palette.action.outline"), action: "note.outline", run: () => palette.openOutline() },
-      { label: t("palette.action.tasks"), action: "task.list", run: () => palette.open("", "tasks") },
-      { label: t("palette.action.sidebar"), action: "sidebar.toggle", run: () => toggleSidebar() },
-      { label: t("palette.action.back"), action: "history.back", run: () => void travel(-1) },
-      { label: t("palette.action.forward"), action: "history.forward", run: () => void travel(1) },
-      { label: t("palette.action.sync"), action: "vault.sync", run: () => void runSync() },
-      {
-        label: t("palette.action.gitChanges"),
-        run: () => (isGit() ? void showGit() : void openSettings("vaults")),
-      },
-      {
-        label: t("palette.action.syncSettings"),
-        action: "settings.open",
-        run: () => void openSettings("vaults"),
-      },
-      { label: t("palette.action.reload"), run: () => void reloadVault() },
-      ...(canLockAll() ? [{ label: t("palette.action.lockAll"), run: () => void lockAll() }] : []),
-      { label: t("menu.scale.larger"), action: "scale.larger", run: () => changeCurrentScale(1) },
-      { label: t("menu.scale.smaller"), action: "scale.smaller", run: () => changeCurrentScale(-1) },
-      { label: t("menu.scale.reset"), action: "scale.reset", run: () => changeCurrentScale(0) },
-    ],
+    commands: contextCommands,
   });
   el.openPalette.onclick = () => palette.open();
+}
+
+function contextCommands(): PaletteCommand[] {
+  const noteOpen = state.note !== null;
+  const vaultNote = state.note !== null && !state.note.file;
+  const selecting = noteOpen && state.mode !== "read" && editor.hasSelection();
+
+  const note: PaletteCommand[] = noteOpen
+    ? [
+        ...openNoteCommands().map<PaletteCommand>((command) => ({
+          id: `command:${command.id}`,
+          group: "note",
+          label: command.name,
+          run: () => {
+            const target = currentTarget();
+            if (target) void runCommand(command, target);
+          },
+        })),
+        ...MODES.filter((each) => each !== state.mode).map<PaletteCommand>((each) => ({
+          id: `mode:${each}`,
+          group: "note",
+          label: t("palette.action.mode", { mode: t(`mode.${each}`) }),
+          run: () => setMode(each),
+        })),
+        {
+          id: "note.outline",
+          group: "note",
+          label: t("palette.action.outline"),
+          action: "note.outline",
+          run: () => palette.openOutline(),
+        },
+        {
+          id: "note.find",
+          group: "note",
+          label: t("palette.action.find"),
+          action: "note.find",
+          run: () => openFind(),
+        },
+        ...(vaultNote
+          ? [
+              {
+                id: "bookmark.toggle",
+                group: "note" as const,
+                label: t("palette.action.bookmark"),
+                action: "bookmark.toggle" as const,
+                run: () => toggleCurrentBookmark(),
+              },
+              {
+                id: "bookmark.next",
+                group: "note" as const,
+                label: t("palette.action.bookmarkNext"),
+                action: "bookmark.next" as const,
+                run: () => goToAdjacentBookmark(1),
+              },
+              {
+                id: "bookmark.previous",
+                group: "note" as const,
+                label: t("palette.action.bookmarkPrevious"),
+                action: "bookmark.previous" as const,
+                run: () => goToAdjacentBookmark(-1),
+              },
+            ]
+          : []),
+        { id: "scale.larger", group: "note", label: t("menu.scale.larger"), action: "scale.larger", run: () => changeCurrentScale(1) },
+        { id: "scale.smaller", group: "note", label: t("menu.scale.smaller"), action: "scale.smaller", run: () => changeCurrentScale(-1) },
+        { id: "scale.reset", group: "note", label: t("menu.scale.reset"), action: "scale.reset", run: () => changeCurrentScale(0) },
+      ]
+    : [];
+
+  const selection: PaletteCommand[] = selecting
+    ? (["bold", "italic", "strike"] as const).map((kind) => ({
+        id: `format.${kind}`,
+        group: "selection",
+        label: t(`palette.action.${kind}`),
+        action: `format.${kind}`,
+        run: () => editor.format(kind),
+      }))
+    : [];
+
+  const general: PaletteCommand[] = [
+    { id: "note.new", group: "general", label: t("palette.action.newNote"), action: "note.new", run: () => el.newNote.click() },
+    { id: "file.open", group: "general", label: t("palette.action.openFile"), action: "file.open", run: () => void pickFile() },
+    { id: "bookmark.list", group: "general", label: t("palette.action.bookmarks"), action: "bookmark.list", run: () => palette.open("", "bookmarks") },
+    { id: "task.list", group: "general", label: t("palette.action.tasks"), action: "task.list", run: () => palette.open("", "tasks") },
+    { id: "sidebar.toggle", group: "general", label: t("palette.action.sidebar"), action: "sidebar.toggle", run: () => toggleSidebar() },
+    { id: "history.back", group: "general", label: t("palette.action.back"), action: "history.back", run: () => void travel(-1) },
+    { id: "history.forward", group: "general", label: t("palette.action.forward"), action: "history.forward", run: () => void travel(1) },
+    { id: "vault.sync", group: "general", label: t("palette.action.sync"), action: "vault.sync", run: () => void runSync() },
+    ...(isGit()
+      ? [{ id: "git.changes", group: "general" as const, label: t("palette.action.gitChanges"), run: () => void showGit() }]
+      : []),
+    { id: "sync.settings", group: "general", label: t("palette.action.syncSettings"), action: "settings.open", run: () => void openSettings("vaults") },
+    { id: "vault.reload", group: "general", label: t("palette.action.reload"), run: () => void reloadVault() },
+    ...(canLockAll()
+      ? [{ id: "lock.all", group: "general" as const, label: t("palette.action.lockAll"), run: () => void lockAll() }]
+      : []),
+  ];
+
+  return [...note, ...selection, ...general];
 }
 
 export async function resolveConflicts(id: string): Promise<void> {

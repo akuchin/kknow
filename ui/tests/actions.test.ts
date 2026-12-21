@@ -24,6 +24,13 @@ function press(code: string, mods: Partial<Record<"meta" | "ctrl" | "alt" | "shi
   } as KeyboardEvent;
 }
 
+test("search and the command palette have separate rebindable keys", () => {
+  assert.deepEqual(keysOf("palette.open"), ["Mod-k"]);
+  assert.deepEqual(keysOf("palette.commands"), ["Mod-Shift-p"]);
+  assert.ok(rebindable().includes("palette.open"));
+  assert.ok(rebindable().includes("palette.commands"));
+});
+
 test("macOS: symbols in the Apple order", () => {
   assert.equal(formatKey("Mod-Shift-b", true), "⇧⌘B");
   assert.equal(formatKey("Mod-Alt-ArrowLeft", true), "⌥⌘←");

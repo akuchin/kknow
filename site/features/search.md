@@ -6,7 +6,8 @@ open note. This page is about ⌘K. For ⌘F, see
 
 ## The palette
 
-<kbd>⌘K</kbd> (or <kbd>⌘⇧P</kbd>) opens the palette above the window.
+<kbd>⌘K</kbd> opens the palette above the window. <kbd>⌘⇧P</kbd> opens the same
+window as a [command palette](#command-palette).
 
 - Type the query. The list updates while you type.
 - Use the arrow keys to select a result, and <kbd>Enter</kbd> to open it.
@@ -14,7 +15,28 @@ open note. This page is about ⌘K. For ⌘F, see
   name.
 - <kbd>Esc</kbd> closes the palette.
 
-While the field is empty, the palette shows the recent notes.
+While the field is empty, the palette shows the recent notes. Below them, the
+"Actions" section lists the commands that apply now.
+
+## Command palette
+
+<kbd>⌘⇧P</kbd> opens the palette with `>` in the field. The rows are commands,
+not notes.
+
+- Type after `>` to filter the commands by name. The match is fuzzy and
+  ignores case.
+- Use the arrow keys to select a command, and <kbd>Enter</kbd> to run it.
+  <kbd>Esc</kbd> closes the palette.
+- Each row shows the key of the command, if it has one.
+- The list has only the commands that apply now. Without an open note, the
+  note commands are hidden. The current mode is hidden. "Git: changes" is shown
+  only in a git vault. Bold, italic and strikethrough are shown when text is
+  selected in the editor.
+- With an empty filter, the last 5 commands that you ran come first, under
+  "Recently used". The list is kept on this computer.
+
+Type `>` as the first character in the <kbd>⌘K</kbd> field to switch to
+commands. Delete it to go back to search.
 
 ## Query syntax
 

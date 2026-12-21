@@ -723,9 +723,11 @@ the open note.
 
 ### Across vaults
 
-⌘K opens the palette, a separate window above the app. ⌘⇧P and the "Search"
-button in the header do the same. Many editors use ⌘⇧P for their command
-palette.
+⌘K opens the palette, a separate window above the app. The "Search" button in
+the header does the same. ⌘⇧P opens the same window in command mode: the field
+holds `>`, and the rows are the commands that apply now (recently used first).
+Typing `>` first in the field switches to commands; deleting it returns to
+search.
 
 The palette searches the full text, headings, tags and paths. It understands
 the tantivy syntax: `tag:rust`, `title:kknow`, `-word`, `"exact phrase"`. All
@@ -1362,7 +1364,8 @@ event, and both windows apply it immediately.
 | ⌘N | new note |
 | ⌘O | open a markdown file without a vault |
 | ⌘S | save now, without waiting for autosave |
-| ⌘K, ⌘⇧P | palette: search across all vaults |
+| ⌘K | palette: search across all vaults |
+| ⌘⇧P | command palette: the commands that apply now |
 | ↑↓, ↵ in the palette | select a result and open it |
 | Esc in the palette | close it |
 | ⌘F | search within the open note |
