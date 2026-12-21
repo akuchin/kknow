@@ -1216,6 +1216,11 @@ Examples: publish a page to Confluence, run a linter, make an archive.
   Thus note zoom works there with no extra work: `applyScale` sets it on the
   preview as a percentage. `.preview-pane` holds the base size of "Read", and
   the window multiplies it by the zoom percentage.
+- The preview measures its gaps from the body text. `--block-gap` is a
+  registered length on `.preview` (`0.75em`), so it is in pixels there. Zoom
+  moves it, and a heading inherits the same value, not a multiple of its own
+  font. Blocks have only a bottom margin. Thus a block line mark, which has no
+  height, stays at the top of its block with its number and ribbon.
 - The window keeps the mode for each note (`ui/src/note-mode.ts`, like zoom:
   `localStorage`, key `positionKey`, it moves on rename). The window always
   writes a manual selection, also when it is equal to the default. Thus it does
