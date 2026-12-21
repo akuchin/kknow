@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { editorText, menuItem, noteRow, openRowMenu, openWindow, statusMessage, t } from "./window";
 
@@ -247,4 +247,103 @@ test("next bookmark goes through the bookmarks of the note and wraps", async ({ 
   await expect(page.locator("#bookmarks-count")).toHaveText("");
   await next();
   await expect(statusMessage(page)).not.toHaveClass(/error/);
+});
+
+async function openRead(page: Page, id: string) {
+  await noteRow(page, id).click();
+  await page.locator('.mode-switch button[data-mode="read"]').click();
+  await expect(page.locator("#app")).toHaveAttribute("data-mode", "read");
+}
+
+function boxes(page: Page, selector: string) {
+  return page.locator(selector).evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const box = node.getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom };
+    }),
+  );
+}
+
+test("Read mode has an even rhythm: one block gap, a tight line height, headings closer to their text", async ({
+  page,
+}) => {
+  await openRead(page, "Reading");
+  const preview = page.locator("#preview");
+  const paragraph = page.locator("#preview p").first();
+  const gap = await preview.evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--block-gap")));
+  expect(gap).toBeCloseTo(12.375, 1);
+  expect(
+    await page.locator("#preview h1").first().evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--block-gap"))),
+  ).toBeCloseTo(12.375, 1);
+
+  const font = await paragraph.evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+  const lineHeight = await paragraph.evaluate((node) => parseFloat(getComputedStyle(node).lineHeight));
+  expect(Math.abs(lineHeight - font * 1.55)).toBeLessThan(0.5);
+
+  const [h1, h2, first, second, articles, nothing] = await Promise.all([
+    boxes(page, "#preview h1"),
+    boxes(page, "#preview h2"),
+    boxes(page, "#preview p"),
+    boxes(page, "#preview p"),
+    boxes(page, "#preview h2"),
+    boxes(page, "#preview p"),
+  ]);
+  const content = await preview.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return node.getBoundingClientRect().top + parseFloat(style.paddingTop) + parseFloat(style.borderTopWidth);
+  });
+  expect(Math.abs(h1[0].top - content)).toBeLessThan(1);
+
+  const books = h2[0];
+  expect(first[0].top - books.bottom).toBeLessThan(books.top - h1[0].bottom);
+  const articlesBox = articles[articles.length - 1];
+  const before = nothing[nothing.length - 2];
+  const after = nothing[nothing.length - 1];
+  expect(after.top - articlesBox.bottom).toBeLessThan(articlesBox.top - before.bottom);
+  expect(second.length).toBeGreaterThan(1);
+  const pairs = second.slice(1).map((box, index) => box.top - second[index].bottom);
+  const plain = pairs.find((distance) => Math.abs(distance - gap) < 1);
+  expect(plain).toBeDefined();
+});
+
+test("the gap between paragraphs follows the note zoom", async ({ page }) => {
+  await openRead(page, "Rust");
+  const measure = async () => {
+    const [a, b] = await boxes(page, "#preview p");
+    const font = await page.locator("#preview p").first().evaluate((node) => parseFloat(getComputedStyle(node).fontSize));
+    return { distance: b.top - a.bottom, font };
+  };
+  const before = await measure();
+  await page.locator("#status-scale-larger").click();
+  await expect(page.locator("#status-scale-value")).not.toHaveText("100%");
+  const after = await measure();
+  expect(Math.abs(after.distance - before.distance * (after.font / before.font))).toBeLessThan(1);
+});
+
+test("a line number and a bookmark ribbon of a block mark stand on the first line of the code block", async ({
+  page,
+}) => {
+  await openRead(page, "Projects/kknow");
+  await expect(page.locator("#app")).toHaveAttribute("data-line-numbers", "true");
+  const mark = page.locator('#preview .line-mark.is-block[data-line="10"]');
+  const range = async () => {
+    const pre = await page.locator("#preview pre").evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return { top: box.top, limit: box.top + parseFloat(style.paddingTop) + parseFloat(style.lineHeight) };
+    });
+    return pre;
+  };
+  const limits = await range();
+  const markTop = await mark.evaluate((node) => node.getBoundingClientRect().top);
+  expect(markTop).toBeGreaterThanOrEqual(limits.top - 1);
+  expect(markTop).toBeLessThanOrEqual(limits.limit);
+
+  await mark.evaluate((node) => node.classList.add("is-bookmarked"));
+  const ribbon = await mark.evaluate((node) => {
+    const style = getComputedStyle(node, "::before");
+    return node.getBoundingClientRect().top + parseFloat(style.marginTop);
+  });
+  expect(ribbon).toBeGreaterThanOrEqual(limits.top - 1);
+  expect(ribbon).toBeLessThanOrEqual(limits.limit);
 });
