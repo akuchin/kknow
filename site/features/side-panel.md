@@ -1,13 +1,15 @@
 # Note panel
 
 The note panel is on the right side of the window. It shows three lists for
-the open note: the outline, the backlinks and the unlinked mentions. The panel
+the open note: the outline ("On this page"), the backlinks ("Linked here") and
+the unlinked mentions. The panel
 is the same in all three modes: Edit, Side by side and Read.
 
 <kbd>⌘⌥P</kbd> or the button at the right end of the header hides and shows
 the panel. kknow keeps this choice for the window, not for each note.
 
-Each list is a section that you can fold. A click on the section name folds
+Section titles are small capitals with the number of items, for example
+"LINKED HERE · 3". Each list is a section that you can fold. A click on the section name folds
 or opens it, and kknow keeps the open sections for the next start.
 
 ## Outline
@@ -15,10 +17,10 @@ or opens it, and kknow keeps the open sections for the next start.
 The outline shows the headings of the note. It follows your edits at once,
 also before kknow saves the note.
 
-- The heading of the section at the top of the screen has a color. When you
-  scroll, the color moves with you.
+- The heading of the section at the top of the screen is bold and bright, the
+  others are muted. When you scroll, the bold heading moves with you.
 - A click on a heading moves the heading to the top of the screen.
-- At the end of a long note, the last heading on the screen has the color:
+- At the end of a long note, the last heading on the screen is the bold one:
   the last sections cannot scroll to the top.
 
 <kbd>⌘⇧O</kbd> finds a heading by its text in the palette.
@@ -39,6 +41,8 @@ The button with the link icon in the header shows the number of notes that
 link here. A click on it shows the panel with the backlinks open.
 
 ## Unlinked mentions
+
+Each mention is a small card with its **Link** button.
 
 An unlinked mention is a place where the name of the open note is plain text,
 not a link. For the note `Release plan`, the line "the release plan is late"

@@ -13,7 +13,6 @@ function query() {
     noteMenu: document.querySelector<HTMLButtonElement>("#note-menu")!,
     noteTitle: document.querySelector<HTMLSpanElement>("#note-title")!,
     noteFolder: document.querySelector<HTMLSpanElement>("#note-folder")!,
-    noteFolderText: document.querySelector<HTMLSpanElement>("#note-folder-text")!,
     noteVaultLabel: document.querySelector<HTMLSpanElement>("#note-vault-label")!,
     noteLock: document.querySelector<HTMLButtonElement>("#note-lock")!,
     lockView: document.querySelector<HTMLElement>("#lock-view")!,
@@ -126,17 +125,17 @@ export function initDom(): void {
     </div>
 
     <div class="topbar-note">
-      <button id="note-menu" class="ghost topbar-note-title" aria-haspopup="menu" disabled
-              title="${t("topbar.note.menu")}">
-        <span id="note-title">${t("topbar.note.empty")}</span>${iconMarkup("caret")}
-      </button>
-      <!-- The lock of a locked note: open or closed. A click on an open lock
-           closes all locked notes of the vault. -->
-      <button id="note-lock" class="ghost bare note-lock" hidden></button>
-      <span id="note-folder" class="topbar-note-folder" hidden>
-        <span class="vault-label" id="note-vault-label"></span>
-        <span id="note-folder-text"></span>
-      </span>
+      <nav id="note-path" class="breadcrumb" aria-label="${t("topbar.path")}">
+        <span class="vault-label" id="note-vault-label" hidden></span>
+        <span id="note-folder" class="crumbs" hidden></span>
+        <button id="note-menu" class="ghost crumb-note" aria-haspopup="menu" disabled
+                title="${t("topbar.note.menu")}">
+          <span id="note-title">${t("topbar.note.empty")}</span>${iconMarkup("caret")}
+        </button>
+        <!-- The lock of a locked note: open or closed. A click on an open lock
+             closes all locked notes of the vault. -->
+        <button id="note-lock" class="ghost bare note-lock" hidden></button>
+      </nav>
     </div>
 
     <div class="topbar-actions">
@@ -178,7 +177,7 @@ export function initDom(): void {
           (mode) => `
         <button data-mode="${mode}" aria-pressed="false" aria-label="${t(`mode.${mode}`)}"
                 title="${t(`mode.${mode}.title`)}">
-          ${iconMarkup(MODE_ICONS[mode])}
+          ${iconMarkup(MODE_ICONS[mode])}<span class="mode-label">${t(`mode.${mode}`)}</span>
         </button>`,
         ).join("")}
       </div>

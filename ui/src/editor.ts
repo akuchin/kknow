@@ -274,6 +274,7 @@ export interface EditorOptions {
   onNotes?: (notes: AgentNote[]) => void;
   onBookmark?: (marks: BookmarkMark[], change: BookmarkChange) => void;
   onBookmarkStep?: (direction: 1 | -1) => void;
+  onCursorLine?: (line: number) => void;
   saveImage?: SaveImage;
   links?: EditorLinks;
 }
@@ -282,6 +283,7 @@ export class Editor {
   private view: EditorView;
   private options: EditorOptions;
   private live = true;
+  private reportedLine = 0;
   private lineNumbers = false;
   private textListeners: (() => void)[] = [];
 
@@ -328,6 +330,7 @@ export class Editor {
             options.onChange(update.state.doc.toString());
             for (const listener of this.textListeners) listener();
           }
+          if (update.selectionSet || update.docChanged) this.reportCursorLine();
           const changed = bookmarkChanged(update);
           if (changed) options.onBookmark?.(bookmarkMarks(update.state), changed.change);
           if (update.docChanged || syntaxTree(update.startState) !== syntaxTree(update.state)) {
@@ -346,6 +349,18 @@ export class Editor {
     this.view.setState(this.createState(text));
     this.applyLive();
     this.reportNotes();
+  }
+
+  cursorLine(): number {
+    const state = this.view.state;
+    return state.doc.lineAt(state.selection.main.head).number;
+  }
+
+  private reportCursorLine(): void {
+    const line = this.cursorLine();
+    if (line === this.reportedLine) return;
+    this.reportedLine = line;
+    this.options.onCursorLine?.(line);
   }
 
   private reportNotes(): void {

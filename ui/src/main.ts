@@ -33,6 +33,7 @@ import {
   openFileView,
   setMode,
   syncWithDisk,
+  showCursorLine,
 } from "./window/note";
 import { initNotesFloat, showNotes } from "./window/notes-float";
 import { initProposalsFloat } from "./window/proposals-float";
@@ -67,6 +68,7 @@ async function boot(): Promise<void> {
     onNotes: showNotes,
     onBookmark: saveBookmarks,
     onBookmarkStep: goToAdjacentBookmark,
+    onCursorLine: showCursorLine,
     saveImage: savePastedImage,
   });
   const noteCalls = { apply: applyNote, flush: flushPendingSave };

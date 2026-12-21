@@ -175,6 +175,12 @@ Each note has its own font size. Press <kbd>⌘=</kbd> for larger, <kbd>⌘−</
 for smaller and <kbd>⌘0</kbd> for the default. The range is 70% to 200%. The
 status bar has the same control with a slider.
 
+## Cursor line
+
+In Live preview and Side by side the status bar shows the line of the cursor,
+for example "Line 12". In Read mode it shows the number of words and the
+reading time.
+
 ## Line numbers
 
 The line numbers button in the status bar shows or hides the line numbers.

@@ -12,6 +12,9 @@ at the same time.
 kknow reads a vault only when you expand it, search in it or sync it. Ten
 vaults in the list cost nothing.
 
+- Each vault has a small round dot in its label color. The open note shows in
+  the sidebar with a soft background and bold text, without a colored bar.
+- The vault Trash is one quiet row at the bottom of each vault.
 - Folders come before notes. Names sort by the alphabet of the window language.
 - A long name stays on one line. The tooltip shows the full name and path.
 - kknow remembers the collapsed folders, the recent notes and the last note of
@@ -55,7 +58,8 @@ kknow vaults label Personal home ai
 
 Labels do two things:
 
-- **Filter.** The row of labels above the tree is a filter. Click `#work`, and
+- **Filter.** The row of labels above the tree is a filter in plain text. The
+  active label has an underline. Click `#work`, and
   the tree and ⌘K show only the vaults with this label. The active vault always
   stays.
 - **Group for agents.** `kknow mcp --label work` serves all vaults with the

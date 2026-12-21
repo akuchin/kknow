@@ -283,7 +283,7 @@ function renderMentions(rows: MentionView[]): void {
     const [item, sub] = sourceItem(first);
     fillLines(sub, mentions, (mention) => {
       const row = document.createElement("li");
-      row.className = "aside-mention";
+      row.className = "aside-mention mention-card";
       const open = document.createElement("button");
       open.className = "aside-line";
       open.title = t("aside.line", { line: mention.line });

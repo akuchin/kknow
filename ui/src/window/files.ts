@@ -99,10 +99,7 @@ function fileItem(entry: FileEntry): HTMLLIElement {
   const name = document.createElement("span");
   name.className = "note-title";
   name.textContent = entry.name;
-  const folder = document.createElement("span");
-  folder.className = "file-folder";
-  folder.textContent = entry.folder;
-  button.append(name, folder);
+  button.append(name);
 
   const more = rowMenu(t("sidebar.file.menu", { name: entry.name }), (anchor) =>
     openFileMenu(anchor, entry),

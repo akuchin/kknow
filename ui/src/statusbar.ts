@@ -42,6 +42,8 @@ export class StatusBar {
   private readonly lines: HTMLButtonElement;
   private readonly mcp: HTMLButtonElement;
   private scalePercent = 100;
+  private wordCount = 0;
+  private cursorLine: number | null = null;
 
   constructor(root: HTMLElement, actions: StatusBarActions) {
     root.innerHTML = `
@@ -64,17 +66,17 @@ export class StatusBar {
       <span class="status-item static" id="status-words"></span>
       <div class="status-scale" id="status-scale" role="group" hidden>
         <button class="status-item" id="status-scale-smaller">−</button>
+        <button class="status-item" id="status-scale-value">100%</button>
+        <button class="status-item" id="status-scale-larger">+</button>
         <input type="range" id="status-scale-slider" min="${SCALE_PERCENT.min}"
                max="${SCALE_PERCENT.max}" step="${SCALE_PERCENT.step}" value="100"
                class="scale-slider" />
-        <button class="status-item" id="status-scale-larger">+</button>
-        <button class="status-item" id="status-scale-value">100%</button>
       </div>
       <button class="status-item" id="status-lines" aria-pressed="false">
         ${iconMarkup("lineNumbers")}
       </button>
       <button class="status-item" id="status-mcp" aria-expanded="false" data-tone="off">
-        <span class="status-dot"></span><span>MCP</span>
+        <span class="status-dot"></span>
       </button>
       <button class="status-item" id="status-more" aria-haspopup="menu">
         ${iconMarkup("gear")}
@@ -148,6 +150,22 @@ export class StatusBar {
   }
 
   setWords(words: number): void {
+    this.wordCount = words;
+    this.renderWords();
+  }
+
+  setCursorLine(line: number | null): void {
+    this.cursorLine = line;
+    this.renderWords();
+  }
+
+  private renderWords(): void {
+    if (this.cursorLine !== null) {
+      this.words.textContent = t("statusbar.line", { line: this.cursorLine });
+      this.words.title = t("statusbar.line.title");
+      return;
+    }
+    const words = this.wordCount;
     const minutes = words === 0 ? 0 : Math.max(1, Math.round(words / READING_SPEED));
     this.words.textContent =
       words === 0
@@ -220,6 +238,7 @@ export class StatusBar {
     const tone = !status || !status.enabled ? "off" : status.running ? "ready" : "error";
     this.mcp.dataset.tone = tone;
     this.mcp.title = t(`statusbar.mcp.${tone}`);
+    this.mcp.setAttribute("aria-label", "MCP");
   }
 
   setMcpOpen(open: boolean): void {

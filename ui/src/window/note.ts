@@ -12,6 +12,7 @@ import { markLine, paintBookmarks } from "../preview-lines";
 import { SaveQueue } from "../session";
 import { countWords } from "../statusbar";
 import { leafOf } from "../tree-model";
+import { breadcrumbParts } from "./breadcrumb";
 import { app, el } from "./dom";
 import { editor } from "./editor";
 import { followMode, resetFindPane } from "./find";
@@ -72,10 +73,19 @@ export function setMode(
   }
   editor.setLive(next === "edit");
   followMode(next);
+  syncCursorLine();
 
   if (wasHidden && next !== "edit" && state.note && options.refresh !== false) {
     void refreshPreview(editor.getText());
   }
+}
+
+export function showCursorLine(line: number): void {
+  status.setCursorLine(state.note && state.mode !== "read" ? line : null);
+}
+
+function syncCursorLine(): void {
+  showCursorLine(editor.cursorLine());
 }
 
 export function defaultMode(): ViewMode {
@@ -210,20 +220,34 @@ export function showHeading(view: NoteView | null): void {
   el.noteTitle.textContent = view ? headingName(view) : t("topbar.note.empty");
   el.noteMenu.disabled = view === null;
   el.noteFolder.hidden = view === null;
-  if (!view) return;
-
-  const slash = view.id.lastIndexOf("/");
-  const folder = slash > 0 ? view.id.slice(0, slash) : "";
-  if (view.file) {
+  if (!view) {
     el.noteVaultLabel.hidden = true;
-    el.noteFolderText.textContent = folder.split("/").pop() ?? "";
-    el.noteFolder.title = view.id;
     return;
   }
-  el.noteVaultLabel.hidden = false;
+
+  const parts = breadcrumbParts(view, state.vault?.name);
+  el.noteFolder.replaceChildren(...crumbNodes(parts));
+  el.noteFolder.hidden = parts.length === 0;
+  el.noteVaultLabel.hidden = Boolean(view.file);
   el.noteVaultLabel.dataset.color = state.vault?.color ?? "blue";
-  el.noteFolderText.textContent = [state.vault?.name, folder].filter(Boolean).join(" / ");
-  el.noteFolder.title = state.vault ? `${state.vault.root}/${view.id}.md` : view.id;
+  el.noteFolder.title = view.file || !state.vault ? view.id : `${state.vault.root}/${view.id}.md`;
+}
+
+function crumbNodes(parts: string[]): HTMLElement[] {
+  return parts.flatMap((part) => [crumb("crumb", part), separator()]);
+}
+
+function crumb(className: string, text: string): HTMLSpanElement {
+  const node = document.createElement("span");
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function separator(): HTMLSpanElement {
+  const node = crumb("crumb-sep", "›");
+  node.setAttribute("aria-hidden", "true");
+  return node;
 }
 
 function headingName(view: NoteView): string {
@@ -238,6 +262,7 @@ export function closeNote(): void {
   editor.setText("");
   el.preview.innerHTML = "";
   status.setWords(0);
+  status.setCursorLine(null);
   applyScale();
   renderNoteTools();
 }
@@ -261,6 +286,7 @@ export function applyNote(
   }
   showHeading(view);
   status.setWords(countWords(view.content));
+  syncCursorLine();
   if (!options.keepEditor) {
     setMode(modeOf(positionKey(view), defaultMode()), { remember: false, refresh: false });
     rememberPlace(view);
